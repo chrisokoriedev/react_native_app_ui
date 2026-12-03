@@ -6,10 +6,14 @@ export interface ChatMessage {
 }
 
 export interface AgentConversation {
+  readonly id: string;
   readonly agentId: string;
   readonly agentName: string;
   readonly agentRole: string;
   readonly agentAvatar: string;
+  readonly propertyId: string;
   readonly propertyTitle: string;
+  readonly online: boolean;
+  readonly unreadCount: number;
   readonly messages: readonly ChatMessage[];
 }

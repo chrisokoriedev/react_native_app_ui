@@ -1,4 +1,8 @@
-import type { PricePeriod, PropertyCategory } from '../value-objects/PropertyCategory';
+import type {
+  NigerianCity,
+  PricePeriod,
+  PropertyCategory,
+} from '../value-objects/PropertyCategory';
 
 export interface PropertySpecs {
   readonly bedrooms: number;
@@ -10,8 +14,8 @@ export interface PropertySpecs {
 }
 
 export type FacilityIconKey =
-  | 'temple'
-  | 'railway'
+  | 'worship'
+  | 'transit'
   | 'restaurant'
   | 'school'
   | 'bus'
@@ -30,6 +34,7 @@ export interface Agent {
   readonly role: string;
   readonly avatarUrl: string;
   readonly phone: string;
+  readonly verifiedLicense: string;
 }
 
 export interface Review {
@@ -53,10 +58,17 @@ export interface Property {
   readonly title: string;
   readonly neighborhood: string;
   readonly cityState: string;
+  readonly cityKey: Exclude<NigerianCity, 'All'>;
   readonly category: PropertyCategory;
-  readonly listingType: 'Rent' | 'Sale';
+  readonly listingType: 'Rent' | 'Sale' | 'Shortlet';
   readonly price: number;
   readonly pricePeriod: PricePeriod;
+  readonly serviceCharge: number;
+  readonly cautionDeposit: number;
+  readonly paymentFlexibility: 'Monthly' | 'Quarterly' | 'Annual';
+  readonly verified: boolean;
+  readonly powerRating: string;
+  readonly amenityTags: readonly string[];
   readonly rating: number;
   readonly heroImage: string;
   readonly photos: readonly string[];

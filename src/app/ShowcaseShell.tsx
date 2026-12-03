@@ -20,7 +20,7 @@ export function ShowcaseShell() {
           onClick={() => setSwitcherOpen((prev) => !prev)}
           className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white/85 backdrop-blur-md shadow-[0_6px_24px_rgba(20,24,33,0.08)] border border-white text-xs font-semibold text-[#141821] hover:bg-white transition-colors"
         >
-          <span className="w-5 h-5 rounded-lg bg-[#141821] text-white flex items-center justify-center">
+          <span className="w-5 h-5 rounded-lg bg-[#0D4A3E] text-white flex items-center justify-center">
             <Layers className="w-3 h-3" />
           </span>
           <span>{activeUi.title}</span>
@@ -55,8 +55,8 @@ export function ShowcaseShell() {
                     }}
                     className={`w-full text-left px-2.5 py-2 rounded-xl transition-colors ${
                       active
-                        ? 'bg-[#141821] text-white'
-                        : 'hover:bg-gray-100 text-[#141821]'
+                        ? 'bg-[#0D4A3E] text-white'
+                        : 'hover:bg-gray-100 text-[#0F1F1C]'
                     }`}
                   >
                     <div className="text-xs font-bold">

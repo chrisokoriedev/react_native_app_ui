@@ -1,7 +1,7 @@
-import { Heart } from 'lucide-react';
+import { Heart, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { Property } from '../../domain/entities/Property';
-import { formatINR } from '../../domain/value-objects/PropertyCategory';
+import { formatNaira } from '../../domain/value-objects/PropertyCategory';
 
 interface NearbyPropertyCardProps {
   property: Property;
@@ -18,7 +18,7 @@ export function NearbyPropertyCard({
     <motion.div
       whileTap={{ scale: 0.97 }}
       onClick={() => onSelect(property.id)}
-      className="flex items-center gap-2.5 w-[190px] shrink-0 p-2 rounded-[16px] bg-white shadow-[0_6px_22px_rgba(20,24,33,0.06)] border border-gray-100/80 cursor-pointer select-none"
+      className="flex items-center gap-2.5 w-[206px] shrink-0 p-2 rounded-[16px] bg-white shadow-[0_6px_22px_rgba(13,74,62,0.06)] border border-[#E6ECEA] cursor-pointer select-none"
     >
       <div className="w-12 h-12 rounded-[12px] overflow-hidden shrink-0">
         <img
@@ -30,11 +30,16 @@ export function NearbyPropertyCard({
       </div>
 
       <div className="flex-1 min-w-0">
-        <h4 className="text-[12.5px] font-bold text-[#141821] truncate">
-          {property.title}
-        </h4>
-        <p className="text-[11.5px] font-bold text-[#141821] mt-0.5">
-          {formatINR(property.price, property.pricePeriod)}
+        <div className="flex items-center gap-1">
+          <h4 className="text-[12.5px] font-bold text-[#0F1F1C] truncate">
+            {property.title}
+          </h4>
+          {property.verified && (
+            <ShieldCheck className="w-3 h-3 text-[#0D4A3E] shrink-0" />
+          )}
+        </div>
+        <p className="text-[11.5px] font-extrabold text-[#0D4A3E] mt-0.5 truncate">
+          {formatNaira(property.price, property.pricePeriod)}
         </p>
       </div>
 
@@ -54,7 +59,7 @@ export function NearbyPropertyCard({
           className={`w-[16px] h-[16px] transition-colors ${
             property.isFavorite
               ? 'fill-[#EF4444] text-[#EF4444]'
-              : 'fill-[#D1D5DB] text-[#D1D5DB]'
+              : 'fill-[#D3DDD9] text-[#D3DDD9]'
           }`}
         />
       </motion.button>

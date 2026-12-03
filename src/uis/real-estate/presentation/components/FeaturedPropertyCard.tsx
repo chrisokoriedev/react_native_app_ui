@@ -1,7 +1,7 @@
-import { Heart, MapPin, Star } from 'lucide-react';
+import { Heart, MapPin, ShieldCheck, Star } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { Property } from '../../domain/entities/Property';
-import { formatINR } from '../../domain/value-objects/PropertyCategory';
+import { formatNaira } from '../../domain/value-objects/PropertyCategory';
 import { cardReveal } from '@core/presentation/animations/motionPresets';
 
 interface FeaturedPropertyCardProps {
@@ -20,7 +20,7 @@ export function FeaturedPropertyCard({
       variants={cardReveal}
       whileTap={{ scale: 0.97 }}
       onClick={() => onSelect(property.id)}
-      className="group relative w-[166px] h-[196px] shrink-0 rounded-[24px] overflow-hidden cursor-pointer shadow-[0_12px_26px_rgba(20,24,33,0.1)] select-none"
+      className="group relative w-[172px] h-[202px] shrink-0 rounded-[24px] overflow-hidden cursor-pointer shadow-[0_12px_28px_rgba(13,74,62,0.12)] select-none"
     >
       <img
         src={property.heroImage}
@@ -30,18 +30,31 @@ export function FeaturedPropertyCard({
       />
 
       {/* Bottom Gradient Vignette */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0D1017]/90 via-[#0D1017]/20 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#07261F]/92 via-[#07261F]/22 to-transparent" />
 
-      {/* Top-right Price Pill */}
-      <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#141821]/55 backdrop-blur-md text-[10px] font-semibold text-white tracking-tight">
-        {formatINR(property.price, property.pricePeriod)}
+      {/* Top Row: Verified Shield + Naira Price Pill */}
+      <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-1">
+        {property.verified ? (
+          <span
+            title="Verified inspection"
+            className="w-6 h-6 rounded-full bg-white/90 backdrop-blur-md text-[#0D4A3E] flex items-center justify-center shadow-sm"
+          >
+            <ShieldCheck className="w-3.5 h-3.5" />
+          </span>
+        ) : (
+          <span />
+        )}
+
+        <div className="px-2.5 py-1 rounded-full bg-[#0D4A3E]/80 backdrop-blur-md text-[10px] font-bold text-white tracking-tight border border-white/15">
+          {formatNaira(property.price, property.pricePeriod)}
+        </div>
       </div>
 
       {/* Bottom Info + Heart */}
       <div className="absolute bottom-3.5 left-3.5 right-3 flex items-end justify-between gap-1.5">
         <div className="min-w-0">
           <div className="flex items-center gap-1 mb-0.5">
-            <Star className="w-3 h-3 fill-[#FACC15] text-[#FACC15]" />
+            <Star className="w-3 h-3 fill-[#F6C86E] text-[#F6C86E]" />
             <span className="text-[10.5px] font-semibold text-white/95">
               {property.rating.toFixed(1)}
             </span>
@@ -57,7 +70,6 @@ export function FeaturedPropertyCard({
           </div>
         </div>
 
-        {/* Clean Minimal Heart matching reference UI */}
         <motion.button
           type="button"
           whileTap={{ scale: 0.75 }}

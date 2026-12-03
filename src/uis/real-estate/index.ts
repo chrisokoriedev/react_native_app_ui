@@ -3,13 +3,13 @@ import { RealEstateAppShell } from './presentation/RealEstateAppShell';
 
 export const realEstateUiManifest: UiModuleManifest = {
   id: 'real-estate',
-  title: 'Real Estate Discovery',
-  subtitle: 'Property search, details, interactive map & agent booking',
+  title: 'HavenNG Real Estate',
+  subtitle: 'Intro, auth, Naira listings, neighborhood insights & agent chat',
   description:
-    'A 3-screen mobile real estate experience built with Clean Architecture (Domain, Application, Infrastructure, Presentation) and Framer Motion animations.',
+    'A full mobile real estate experience built with Clean Architecture (Domain, Application, Infrastructure, Presentation), Framer Motion animations, Naira pricing, and verified agent flows.',
   category: 'Real Estate',
-  tags: ['Framer Motion', 'Clean Architecture', 'Interactive Map', 'Booking Flow'],
-  screens: ['Discover', 'Property Detail', 'Agent & Location'],
-  accentColor: '#6D5DD3',
+  tags: ['Framer Motion', 'Clean Architecture', 'Naira (₦)', 'Onboarding & Auth', 'Agent Chat'],
+  screens: ['Intro', 'Login / Sign Up', 'Discover', 'Explore & ₦ Planner', 'Property Detail', 'Agent Messages'],
+  accentColor: '#0D4A3E',
   Component: RealEstateAppShell,
 };

@@ -17,7 +17,7 @@ export function CategoryPills({
   layoutScope = 'discover',
 }: CategoryPillsProps) {
   return (
-    <div className="flex items-center gap-2.5 px-5">
+    <div className="flex items-center gap-2 px-5 overflow-x-auto no-scrollbar">
       {PROPERTY_CATEGORIES.map((category) => {
         const isActive = selected === category;
         return (
@@ -26,17 +26,17 @@ export function CategoryPills({
             type="button"
             whileTap={{ scale: 0.95 }}
             onClick={() => onSelect(isActive ? 'All' : category)}
-            className={`relative flex-1 h-9 rounded-[12px] text-[12.5px] font-semibold transition-colors ${
+            className={`relative px-4 h-9 rounded-[12px] text-[12px] font-semibold shrink-0 transition-colors ${
               isActive
                 ? 'text-white'
-                : 'text-[#374151] bg-white shadow-[0_2px_10px_rgba(20,24,33,0.04)] border border-gray-100 hover:border-gray-200'
+                : 'text-[#3B4B46] bg-white shadow-[0_2px_10px_rgba(13,74,62,0.05)] border border-[#E6ECEA] hover:border-[#0D4A3E]/30'
             }`}
           >
             {isActive && (
               <motion.span
                 layoutId={`category-pill-${layoutScope}`}
                 transition={springSnappy}
-                className="absolute inset-0 rounded-[12px] bg-[#141821] shadow-[0_6px_14px_rgba(20,24,33,0.18)]"
+                className="absolute inset-0 rounded-[12px] bg-[#0D4A3E] shadow-[0_6px_14px_rgba(13,74,62,0.22)]"
               />
             )}
             <span className="relative z-10">{category}</span>

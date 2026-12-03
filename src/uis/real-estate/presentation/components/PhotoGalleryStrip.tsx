@@ -14,11 +14,11 @@ export function PhotoGalleryStrip({
   return (
     <section className="px-4 mt-4">
       <div className="flex items-center justify-between mb-2.5">
-        <h3 className="text-[14.5px] font-bold text-[#141821]">Photos</h3>
+        <h3 className="text-[14.5px] font-bold text-[#0F1F1C]">Photos</h3>
         <button
           type="button"
           onClick={onSeeAll}
-          className="text-[11.5px] font-semibold text-[#6D5DD3] hover:text-[#5646C4] transition-colors"
+          className="text-[11.5px] font-bold text-[#0D4A3E] hover:text-[#0A3B31] transition-colors"
         >
           See all
         </button>
