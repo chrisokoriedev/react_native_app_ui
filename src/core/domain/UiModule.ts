@@ -1,6 +1,13 @@
 import type { ComponentType } from 'react';
 
-export type UiModuleCategory = 'Real Estate' | 'Fintech' | 'E-Commerce' | 'Health' | 'Social' | 'Productivity';
+export type UiModuleCategory =
+  | 'Real Estate'
+  | 'Fintech'
+  | 'Hospitality'
+  | 'E-Commerce'
+  | 'Health'
+  | 'Social'
+  | 'Productivity';
 
 export interface UiModuleManifest {
   readonly id: string;

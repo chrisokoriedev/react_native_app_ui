@@ -1,30 +1,47 @@
-import { useState, type FormEvent } from 'react';
-import { Calendar, CheckCircle2, User, X } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Calendar, CheckCircle2, User } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { BottomSheet, Button, Input } from '@core/presentation/ui-kit';
 import type { BookingConfirmation, BookingRequest } from '../../domain/entities/BookingRequest';
 import type { Property } from '../../domain/entities/Property';
-import { formatINRSpaced } from '../../domain/value-objects/PropertyCategory';
-import { bottomSheet, sheetBackdrop } from '@core/presentation/animations/motionPresets';
+import { formatNairaSpaced } from '../../domain/value-objects/PropertyCategory';
 
 interface BookingModalProps {
   isOpen: boolean;
   property: Property | null;
+  defaultName?: string;
+  defaultContact?: string;
   onClose: () => void;
   onSubmit: (request: BookingRequest) => Promise<BookingConfirmation>;
 }
 
+const TIME_SLOTS = ['10:00 AM', '1:30 PM', '4:30 PM'];
+
 export function BookingModal({
   isOpen,
   property,
+  defaultName = '',
+  defaultContact = '',
   onClose,
   onSubmit,
 }: BookingModalProps) {
-  const [fullName, setFullName] = useState('');
-  const [phoneOrEmail, setPhoneOrEmail] = useState('');
+  const [fullName, setFullName] = useState(defaultName);
+  const [phoneOrEmail, setPhoneOrEmail] = useState(defaultContact);
   const [moveInDate, setMoveInDate] = useState('2026-12-15');
+  const [tourType, setTourType] = useState<'In-Person Inspection' | 'Live Video Tour'>(
+    'In-Person Inspection',
+  );
+  const [timeSlot, setTimeSlot] = useState('10:00 AM');
   const [error, setError] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      if (defaultName && !fullName) setFullName(defaultName);
+      if (defaultContact && !phoneOrEmail) setPhoneOrEmail(defaultContact);
+    }
+  }, [isOpen, defaultName, defaultContact, fullName, phoneOrEmail]);
 
   const handleClose = () => {
     setError(null);
@@ -43,6 +60,8 @@ export function BookingModal({
         fullName,
         phoneOrEmail,
         moveInDate,
+        tourType,
+        timeSlot,
       });
       setConfirmation(result);
     } catch (err) {
@@ -53,132 +72,115 @@ export function BookingModal({
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && property && (
-        <motion.div
-          variants={sheetBackdrop}
-          initial="hidden"
-          animate="visible"
-          exit="exit"
-          className="absolute inset-0 z-40 bg-black/45 backdrop-blur-[2px] flex items-end"
-          onClick={handleClose}
-        >
+    <BottomSheet
+      isOpen={isOpen && Boolean(property)}
+      onClose={handleClose}
+      title={
+        confirmation
+          ? 'Viewing Scheduled'
+          : property
+            ? `Book ${property.title}`
+            : ''
+      }
+      subtitle={
+        property
+          ? `${formatNairaSpaced(property.price, property.pricePeriod)} · ${property.cityState}`
+          : undefined
+      }
+    >
+      {property &&
+        (confirmation ? (
           <motion.div
-            variants={bottomSheet}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            onClick={(e) => e.stopPropagation()}
-            className="w-full rounded-t-[28px] bg-white px-5 pt-4 pb-6 shadow-2xl"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="py-4 text-center"
           >
-            <div className="w-10 h-1 rounded-full bg-gray-200 mx-auto mb-3" />
-
-            <div className="flex items-center justify-between mb-3">
-              <div>
-                <h3 className="text-[16px] font-bold text-[#141821]">
-                  {confirmation ? 'Booking Confirmed' : `Book ${property.title}`}
-                </h3>
-                <p className="text-[11.5px] font-medium text-[#6B7280]">
-                  {formatINRSpaced(property.price, property.pricePeriod)} · {property.cityState}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleClose}
-                aria-label="Close booking sheet"
-                className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-[#141821]"
-              >
-                <X className="w-4 h-4" />
-              </button>
+            <div className="w-12 h-12 rounded-full bg-[#EFF5F3] text-[#0D4A3E] flex items-center justify-center mx-auto mb-3">
+              <CheckCircle2 className="w-7 h-7" />
+            </div>
+            <p className="text-[13.5px] font-bold text-[#111827]">
+              {confirmation.tourType} with {property.agent.name}
+            </p>
+            <p className="text-[11.5px] text-[#6B7280] mt-1">
+              {confirmation.moveInDate} at {confirmation.timeSlot} · Ref:{' '}
+              <span className="font-bold text-[#0D4A3E]">
+                {confirmation.confirmationId}
+              </span>
+            </p>
+            <Button fullWidth size="md" onClick={handleClose} className="mt-5">
+              Done
+            </Button>
+          </motion.div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <div className="grid grid-cols-2 gap-2">
+              {(['In-Person Inspection', 'Live Video Tour'] as const).map((mode) => {
+                const active = tourType === mode;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setTourType(mode)}
+                    className={`h-9 rounded-xl text-[11px] font-semibold border transition-colors ${
+                      active
+                        ? 'bg-[#0D4A3E] text-white border-[#0D4A3E]'
+                        : 'bg-[#F9FAFB] text-[#374151] border-[#E2E8E5]'
+                    }`}
+                  >
+                    {mode}
+                  </button>
+                );
+              })}
             </div>
 
-            {confirmation ? (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="py-4 text-center"
-              >
-                <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3">
-                  <CheckCircle2 className="w-7 h-7" />
-                </div>
-                <p className="text-[13.5px] font-bold text-[#141821]">
-                  Tour scheduled with {property.agent.name}
-                </p>
-                <p className="text-[11.5px] text-[#6B7280] mt-1">
-                  Reference ID: <span className="font-bold text-[#141821]">{confirmation.confirmationId}</span>
-                </p>
-                <motion.button
-                  type="button"
-                  whileTap={{ scale: 0.97 }}
-                  onClick={handleClose}
-                  className="mt-5 w-full h-11 rounded-[14px] bg-[#141821] text-white text-[13px] font-semibold"
-                >
-                  Done
-                </motion.button>
-              </motion.div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-3">
-                <div>
-                  <label className="block text-[11px] font-semibold text-[#374151] mb-1">
-                    Full Name
-                  </label>
-                  <div className="flex items-center gap-2 h-10 px-3 rounded-xl border border-gray-200 focus-within:border-[#141821]">
-                    <User className="w-4 h-4 text-gray-400" />
-                    <input
-                      type="text"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Aarav Sharma"
-                      className="w-full text-[12.5px] text-[#141821] focus:outline-none"
-                    />
-                  </div>
-                </div>
+            <Input
+              label="Full Name"
+              leftIcon={<User className="w-4 h-4" />}
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="Chidi Okonkwo"
+            />
 
-                <div>
-                  <label className="block text-[11px] font-semibold text-[#374151] mb-1">
-                    Phone or Email
-                  </label>
-                  <input
-                    type="text"
-                    value={phoneOrEmail}
-                    onChange={(e) => setPhoneOrEmail(e.target.value)}
-                    placeholder="+91 98765 43210"
-                    className="w-full h-10 px-3 rounded-xl border border-gray-200 text-[12.5px] text-[#141821] focus:border-[#141821] focus:outline-none"
-                  />
-                </div>
+            <Input
+              label="Phone or Email"
+              value={phoneOrEmail}
+              onChange={(e) => setPhoneOrEmail(e.target.value)}
+              placeholder="chidi@gmail.com or +234..."
+            />
 
-                <div>
-                  <label className="block text-[11px] font-semibold text-[#374151] mb-1">
-                    Preferred Visit Date
-                  </label>
-                  <div className="flex items-center gap-2 h-10 px-3 rounded-xl border border-gray-200 focus-within:border-[#141821]">
-                    <Calendar className="w-4 h-4 text-gray-400" />
-                    <input
-                      type="date"
-                      value={moveInDate}
-                      onChange={(e) => setMoveInDate(e.target.value)}
-                      className="w-full text-[12.5px] text-[#141821] focus:outline-none"
-                    />
-                  </div>
-                </div>
+            <div>
+              <Input
+                label="Preferred Date & Time"
+                type="date"
+                leftIcon={<Calendar className="w-4 h-4" />}
+                value={moveInDate}
+                onChange={(e) => setMoveInDate(e.target.value)}
+              />
+              <div className="grid grid-cols-3 gap-2 mt-2">
+                {TIME_SLOTS.map((slot) => (
+                  <button
+                    key={slot}
+                    type="button"
+                    onClick={() => setTimeSlot(slot)}
+                    className={`h-8 rounded-lg text-[11px] font-semibold transition-colors ${
+                      timeSlot === slot
+                        ? 'bg-[#EFF5F3] text-[#0D4A3E] ring-1 ring-[#0D4A3E]'
+                        : 'bg-[#F4F6F5] text-[#6B7280]'
+                    }`}
+                  >
+                    {slot}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-                {error && (
-                  <p className="text-[11.5px] font-medium text-[#EF4444]">{error}</p>
-                )}
+            {error && <p className="text-[11.5px] font-medium text-[#DC2626]">{error}</p>}
 
-                <motion.button
-                  type="submit"
-                  disabled={submitting}
-                  whileTap={{ scale: 0.97 }}
-                  className="w-full h-12 rounded-[15px] bg-[#141821] text-white text-[13.5px] font-semibold shadow-lg disabled:opacity-60"
-                >
-                  {submitting ? 'Confirming...' : 'Confirm Booking'}
-                </motion.button>
-              </form>
-            )}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+            <Button type="submit" fullWidth disabled={submitting}>
+              {submitting ? 'Confirming...' : 'Confirm Booking'}
+            </Button>
+          </form>
+        ))}
+    </BottomSheet>
   );
 }

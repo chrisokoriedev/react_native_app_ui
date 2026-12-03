@@ -1,5 +1,7 @@
 import type { UiModuleManifest } from '@core/domain/UiModule';
 import { realEstateUiManifest } from './real-estate';
+import { fintechWalletUiManifest } from './fintech-wallet';
+import { hospitalityStaysUiManifest } from './hospitality-stays';
 
 /**
  * Central Registry of React UIs in this repository.
@@ -8,6 +10,8 @@ import { realEstateUiManifest } from './real-estate';
  */
 export const UI_REGISTRY: readonly UiModuleManifest[] = [
   realEstateUiManifest,
+  fintechWalletUiManifest,
+  hospitalityStaysUiManifest,
 ];
 
 export function getUiModuleById(id: string): UiModuleManifest {

@@ -15,8 +15,8 @@ interface PublicFacilitiesGridProps {
 }
 
 const ICON_MAP: Record<FacilityIconKey, typeof Landmark> = {
-  temple: Landmark,
-  railway: TrainFront,
+  worship: Landmark,
+  transit: TrainFront,
   restaurant: UtensilsCrossed,
   school: GraduationCap,
   bus: Bus,
@@ -28,7 +28,7 @@ export function PublicFacilitiesGrid({ facilities }: PublicFacilitiesGridProps) 
 
   return (
     <section className="px-4 mt-3">
-      <h3 className="text-[14.5px] font-bold text-[#141821] mb-3">
+      <h3 className="text-[14.5px] font-bold text-[#111827] mb-3">
         Public Facilities
       </h3>
 
@@ -44,12 +44,12 @@ export function PublicFacilitiesGrid({ facilities }: PublicFacilitiesGridProps) 
               whileTap={{ scale: 0.95 }}
               onClick={() => setSelectedId(isSelected ? null : facility.id)}
               className={`flex items-center gap-1.5 py-1.5 px-1.5 rounded-xl text-left transition-colors ${
-                isSelected ? 'bg-[#6D5DD3]/10' : 'hover:bg-gray-50'
+                isSelected ? 'bg-[#EFF5F3]' : 'hover:bg-gray-50'
               }`}
             >
               <Icon
                 className={`w-[15px] h-[15px] shrink-0 stroke-[1.7] ${
-                  isSelected ? 'text-[#6D5DD3]' : 'text-[#6B7280]'
+                  isSelected ? 'text-[#0D4A3E]' : 'text-[#6B7280]'
                 }`}
               />
               <div className="min-w-0">
@@ -60,7 +60,7 @@ export function PublicFacilitiesGrid({ facilities }: PublicFacilitiesGridProps) 
                   <motion.span
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
-                    className="block text-[9px] font-medium text-[#6D5DD3]"
+                    className="block text-[9px] font-semibold text-[#0D4A3E]"
                   >
                     {facility.distanceLabel}
                   </motion.span>

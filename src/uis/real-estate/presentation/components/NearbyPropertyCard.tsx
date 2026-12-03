@@ -1,7 +1,7 @@
 import { Heart } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { Property } from '../../domain/entities/Property';
-import { formatINR } from '../../domain/value-objects/PropertyCategory';
+import { formatNaira } from '../../domain/value-objects/PropertyCategory';
 
 interface NearbyPropertyCardProps {
   property: Property;
@@ -18,9 +18,9 @@ export function NearbyPropertyCard({
     <motion.div
       whileTap={{ scale: 0.97 }}
       onClick={() => onSelect(property.id)}
-      className="flex items-center gap-2.5 w-[190px] shrink-0 p-2 rounded-[16px] bg-white shadow-[0_6px_22px_rgba(20,24,33,0.06)] border border-gray-100/80 cursor-pointer select-none"
+      className="flex items-center gap-3 w-[212px] shrink-0 p-2.5 rounded-[18px] bg-white shadow-[0_4px_18px_rgba(17,24,39,0.05)] border border-[#EEF1F0] cursor-pointer select-none"
     >
-      <div className="w-12 h-12 rounded-[12px] overflow-hidden shrink-0">
+      <div className="w-[52px] h-[52px] rounded-[13px] overflow-hidden shrink-0">
         <img
           src={property.heroImage}
           alt={property.title}
@@ -30,11 +30,12 @@ export function NearbyPropertyCard({
       </div>
 
       <div className="flex-1 min-w-0">
-        <h4 className="text-[12.5px] font-bold text-[#141821] truncate">
+        <h4 className="text-[13px] font-bold text-[#111827] truncate">
           {property.title}
         </h4>
-        <p className="text-[11.5px] font-bold text-[#141821] mt-0.5">
-          {formatINR(property.price, property.pricePeriod)}
+        <p className="text-[10.5px] text-[#6B7280] truncate">{property.neighborhood}</p>
+        <p className="text-[11.5px] font-bold text-[#0D4A3E] mt-0.5 truncate">
+          {formatNaira(property.price, property.pricePeriod)}
         </p>
       </div>
 

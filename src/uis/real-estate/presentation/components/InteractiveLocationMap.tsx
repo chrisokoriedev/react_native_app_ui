@@ -19,7 +19,7 @@ export function InteractiveLocationMap({
   return (
     <section className="px-4 mt-3.5">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-[14.5px] font-bold text-[#141821]">Location</h3>
+        <h3 className="text-[14.5px] font-bold text-[#111827]">Location</h3>
         <span className="text-[10px] font-medium text-[#6B7280]">
           {location.regionLabel}
         </span>
@@ -27,9 +27,8 @@ export function InteractiveLocationMap({
 
       <div
         ref={constraintsRef}
-        className="relative h-[168px] w-full rounded-[20px] overflow-hidden border border-gray-200/70 shadow-sm bg-[#F4F2EA] select-none"
+        className="relative h-[168px] w-full rounded-[20px] overflow-hidden border border-[#E5E9E7] shadow-sm bg-[#F4F3EE] select-none"
       >
-        {/* Draggable & Zoomable Map Canvas */}
         <motion.div
           key={resetKey}
           drag
@@ -44,13 +43,13 @@ export function InteractiveLocationMap({
             className="w-full h-full"
             aria-label={`Map showing ${propertyTitle}`}
           >
-            <rect width="320" height="175" fill="#F5F3EC" />
-            <path d="M 0 15 Q 45 25 65 65 L 0 90 Z" fill="#DDF0D8" />
-            <path d="M 215 10 Q 260 5 295 45 L 255 80 Q 220 55 215 10 Z" fill="#DDF0D8" />
-            <path d="M 95 120 Q 145 110 175 150 L 125 175 L 80 175 Z" fill="#DDF0D8" />
+            <rect width="320" height="175" fill="#F4F3EE" />
+            <path d="M 0 15 Q 45 25 65 65 L 0 90 Z" fill="#DDECD8" />
+            <path d="M 215 10 Q 260 5 295 45 L 255 80 Q 220 55 215 10 Z" fill="#DDECD8" />
+            <path d="M 95 120 Q 145 110 175 150 L 125 175 L 80 175 Z" fill="#DDECD8" />
             <path
               d="M 195 0 C 185 45, 225 75, 245 115 C 260 140, 250 165, 235 175 L 260 175 C 275 155, 280 130, 265 105 C 245 68, 210 42, 215 0 Z"
-              fill="#BFE3F7"
+              fill="#C4E3ED"
             />
             <path d="M 0 42 L 320 58" stroke="#FFFFFF" strokeWidth="3.5" />
             <path d="M 0 105 L 320 92" stroke="#FFFFFF" strokeWidth="3" />
@@ -71,24 +70,20 @@ export function InteractiveLocationMap({
             />
             <circle cx="155" cy="90" r="14" fill="none" stroke="#F6C85F" strokeWidth="3" />
 
-            <text x="58" y="34" fontSize="8" fontWeight="600" fill="#64748B">
-              Sector 17
+            <text x="48" y="34" fontSize="8" fontWeight="600" fill="#64748B">
+              Ikoyi Link
             </text>
-            <text x="232" y="26" fontSize="8.5" fontWeight="700" fill="#475569">
-              Rock Garden
+            <text x="228" y="26" fontSize="8.5" fontWeight="700" fill="#475569">
+              Waterfront
             </text>
             <text x="172" y="96" fontSize="8.5" fontWeight="700" fill="#334155">
-              Chandigarh
+              Estate Gate
             </text>
             <text x="34" y="136" fontSize="7.5" fontWeight="600" fill="#64748B">
-              Model Town
-            </text>
-            <text x="242" y="138" fontSize="7.5" fontWeight="600" fill="#64748B">
-              Sukhna Lake
+              Admiralty Way
             </text>
           </svg>
 
-          {/* Animated Pulsing Property Pin moves with map */}
           <div
             style={{
               left: `${location.markerXPercent}%`,
@@ -100,22 +95,21 @@ export function InteractiveLocationMap({
               <motion.span
                 animate={{ scale: [1, 2.1, 1], opacity: [0.55, 0, 0.55] }}
                 transition={{ repeat: Infinity, duration: 2.2, ease: 'easeOut' }}
-                className="absolute w-7 h-7 rounded-full bg-[#6D5DD3]"
+                className="absolute w-7 h-7 rounded-full bg-[#0D4A3E]"
               />
-              <span className="relative w-7 h-7 rounded-full bg-[#141821] text-white flex items-center justify-center shadow-lg ring-2 ring-white">
+              <span className="relative w-7 h-7 rounded-full bg-[#0D4A3E] text-white flex items-center justify-center shadow-lg ring-2 ring-white">
                 <MapPin className="w-3.5 h-3.5 fill-white" />
               </span>
             </span>
           </div>
         </motion.div>
 
-        {/* Interactive Map Controls */}
         <div className="absolute right-2.5 bottom-2.5 flex flex-col gap-1">
           <button
             type="button"
             onClick={() => setZoom((z) => Math.min(1.7, Number((z + 0.15).toFixed(2))))}
             aria-label="Zoom in map"
-            className="w-6 h-6 rounded-lg bg-white/95 shadow text-[#141821] flex items-center justify-center hover:bg-white"
+            className="w-6 h-6 rounded-lg bg-white/95 shadow text-[#111827] flex items-center justify-center hover:bg-white"
           >
             <Plus className="w-3.5 h-3.5" />
           </button>
@@ -123,7 +117,7 @@ export function InteractiveLocationMap({
             type="button"
             onClick={() => setZoom((z) => Math.max(1, Number((z - 0.15).toFixed(2))))}
             aria-label="Zoom out map"
-            className="w-6 h-6 rounded-lg bg-white/95 shadow text-[#141821] flex items-center justify-center hover:bg-white"
+            className="w-6 h-6 rounded-lg bg-white/95 shadow text-[#111827] flex items-center justify-center hover:bg-white"
           >
             <Minus className="w-3.5 h-3.5" />
           </button>
@@ -134,7 +128,7 @@ export function InteractiveLocationMap({
               setResetKey((k) => k + 1);
             }}
             aria-label="Recenter map"
-            className="w-6 h-6 rounded-lg bg-white/95 shadow text-[#6D5DD3] flex items-center justify-center hover:bg-white"
+            className="w-6 h-6 rounded-lg bg-white/95 shadow text-[#0D4A3E] flex items-center justify-center hover:bg-white"
           >
             <LocateFixed className="w-3.5 h-3.5" />
           </button>

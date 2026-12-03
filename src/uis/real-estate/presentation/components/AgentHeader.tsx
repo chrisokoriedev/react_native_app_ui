@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MessageCircle, Phone } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Avatar } from '@core/presentation/ui-kit';
 import type { Agent } from '../../domain/entities/Property';
 import { springSnappy } from '@core/presentation/animations/motionPresets';
 
@@ -21,15 +22,9 @@ export function AgentHeader({ agent, onMessageAgent }: AgentHeaderProps) {
     <div className="relative px-4 pt-4 pb-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-full overflow-hidden ring-2 ring-gray-100 shadow-sm shrink-0">
-            <img
-              src={agent.avatarUrl}
-              alt={agent.name}
-              className="w-full h-full object-cover"
-            />
-          </div>
+          <Avatar src={agent.avatarUrl} alt={agent.name} size="md" />
           <div>
-            <h3 className="text-[14px] font-bold text-[#141821] leading-tight">
+            <h3 className="text-[14px] font-bold text-[#111827] leading-tight">
               {agent.name}
             </h3>
             <p className="text-[11px] font-medium text-[#6B7280] mt-0.5">
@@ -38,7 +33,6 @@ export function AgentHeader({ agent, onMessageAgent }: AgentHeaderProps) {
           </div>
         </div>
 
-        {/* Clean minimalist purple outline icons matching reference UI */}
         <div className="flex items-center gap-1.5">
           <motion.button
             type="button"
@@ -46,7 +40,7 @@ export function AgentHeader({ agent, onMessageAgent }: AgentHeaderProps) {
             whileTap={{ scale: 0.88 }}
             onClick={() => triggerToast(`Calling ${agent.name} (${agent.phone})...`)}
             aria-label={`Call ${agent.name}`}
-            className="w-9 h-9 rounded-full text-[#7C6FD6] flex items-center justify-center hover:bg-[#7C6FD6]/10 transition-colors"
+            className="w-9 h-9 rounded-full text-[#0D4A3E] flex items-center justify-center hover:bg-[#EFF5F3] transition-colors"
           >
             <Phone className="w-[18px] h-[18px] stroke-[1.8]" />
           </motion.button>
@@ -63,7 +57,7 @@ export function AgentHeader({ agent, onMessageAgent }: AgentHeaderProps) {
               }
             }}
             aria-label={`Message ${agent.name}`}
-            className="w-9 h-9 rounded-full text-[#7C6FD6] flex items-center justify-center hover:bg-[#7C6FD6]/10 transition-colors"
+            className="w-9 h-9 rounded-full text-[#0D4A3E] flex items-center justify-center hover:bg-[#EFF5F3] transition-colors"
           >
             <MessageCircle className="w-[18px] h-[18px] stroke-[1.8]" />
           </motion.button>
@@ -77,7 +71,7 @@ export function AgentHeader({ agent, onMessageAgent }: AgentHeaderProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.95 }}
             transition={springSnappy}
-            className="mt-2 px-3 py-1.5 rounded-xl bg-[#141821] text-white text-[11px] font-medium shadow-md"
+            className="mt-2 px-3 py-1.5 rounded-xl bg-[#0D4A3E] text-white text-[11px] font-medium shadow-md"
           >
             {toast}
           </motion.div>

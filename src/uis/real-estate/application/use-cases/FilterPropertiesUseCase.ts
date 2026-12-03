@@ -1,11 +1,18 @@
 import type { Property } from '../../domain/entities/Property';
-import type { PropertyCategory } from '../../domain/value-objects/PropertyCategory';
+import type {
+  ListingConcept,
+  NigerianCity,
+  PropertyCategory,
+} from '../../domain/value-objects/PropertyCategory';
 
 export interface PropertyFilterCriteria {
   readonly category?: PropertyCategory | 'All';
+  readonly listingType?: ListingConcept;
+  readonly city?: NigerianCity;
   readonly query?: string;
   readonly maxMonthlyRent?: number | null;
   readonly minBedrooms?: number | null;
+  readonly verifiedOnly?: boolean;
 }
 
 export class FilterPropertiesUseCase {
@@ -17,8 +24,24 @@ export class FilterPropertiesUseCase {
         return false;
       }
 
+      if (
+        criteria.listingType &&
+        criteria.listingType !== 'All' &&
+        property.listingType !== criteria.listingType
+      ) {
+        return false;
+      }
+
+      if (criteria.city && criteria.city !== 'All' && property.cityKey !== criteria.city) {
+        return false;
+      }
+
+      if (criteria.verifiedOnly && !property.verified) {
+        return false;
+      }
+
       if (normalizedQuery) {
-        const haystack = `${property.title} ${property.neighborhood} ${property.cityState} ${property.category}`.toLowerCase();
+        const haystack = `${property.title} ${property.neighborhood} ${property.cityState} ${property.category} ${property.listingType} ${property.amenityTags.join(' ')}`.toLowerCase();
         if (!haystack.includes(normalizedQuery)) {
           return false;
         }

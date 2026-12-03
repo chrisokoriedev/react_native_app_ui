@@ -16,7 +16,7 @@ export function SearchBar({
 }: SearchBarProps) {
   return (
     <div className="flex items-center gap-2.5 px-5">
-      <div className="flex-1 flex items-center gap-2.5 h-11 px-3.5 rounded-[14px] bg-white shadow-[0_4px_18px_rgba(20,24,33,0.05)] border border-gray-100/80 focus-within:border-[#141821]/25 transition-colors">
+      <div className="flex-1 flex items-center gap-2.5 h-11 px-3.5 rounded-[15px] bg-white shadow-[0_3px_14px_rgba(17,24,39,0.05)] border border-[#EAEFED] focus-within:border-[#0D4A3E]/40 transition-colors">
         <Search className="w-4 h-4 text-[#9CA3AF] shrink-0" />
         <input
           type="text"
@@ -24,14 +24,14 @@ export function SearchBar({
           onChange={(e) => onChange(e.target.value)}
           placeholder="Search Places"
           aria-label="Search Places"
-          className="w-full bg-transparent text-[13px] font-medium text-[#141821] placeholder:text-[#9CA3AF] focus:outline-none"
+          className="w-full bg-transparent text-[13px] font-medium text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none"
         />
         {value && (
           <button
             type="button"
             onClick={() => onChange('')}
             aria-label="Clear search"
-            className="text-gray-400 hover:text-[#141821] transition-colors"
+            className="text-[#9CA3AF] hover:text-[#111827] transition-colors"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -40,15 +40,15 @@ export function SearchBar({
 
       <motion.button
         type="button"
-        whileHover={{ scale: 1.04 }}
+        whileHover={{ scale: 1.03 }}
         whileTap={{ scale: 0.92 }}
         onClick={onOpenFilter}
         aria-label="Open property filters"
-        className="relative w-11 h-11 rounded-[14px] bg-[#141821] text-white flex items-center justify-center shadow-[0_6px_16px_rgba(20,24,33,0.22)] shrink-0"
+        className="relative w-11 h-11 rounded-[15px] bg-[#0D4A3E] text-white flex items-center justify-center shadow-[0_6px_16px_rgba(13,74,62,0.22)] shrink-0"
       >
         <SlidersHorizontal className="w-[17px] h-[17px]" />
         {hasActiveFilters && (
-          <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#6D5DD3] ring-2 ring-white" />
+          <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#E09F3E] ring-2 ring-white" />
         )}
       </motion.button>
     </div>
