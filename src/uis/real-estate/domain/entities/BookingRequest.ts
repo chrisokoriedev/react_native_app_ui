@@ -3,6 +3,8 @@ export interface BookingRequest {
   readonly fullName: string;
   readonly phoneOrEmail: string;
   readonly moveInDate: string;
+  readonly tourType: 'In-Person Inspection' | 'Live Video Tour';
+  readonly timeSlot: string;
   readonly message?: string;
 }
 
@@ -10,6 +12,9 @@ export interface BookingConfirmation {
   readonly confirmationId: string;
   readonly propertyId: string;
   readonly propertyTitle: string;
+  readonly moveInDate: string;
+  readonly tourType: 'In-Person Inspection' | 'Live Video Tour';
+  readonly timeSlot: string;
   readonly createdAt: string;
 }
 
@@ -26,7 +31,7 @@ export function validateBookingRequest(request: BookingRequest): BookingValidati
     return { valid: false, error: 'Please provide a phone number or email.' };
   }
   if (!request.moveInDate.trim()) {
-    return { valid: false, error: 'Please select a preferred visit or move-in date.' };
+    return { valid: false, error: 'Please select a preferred inspection date.' };
   }
   return { valid: true };
 }

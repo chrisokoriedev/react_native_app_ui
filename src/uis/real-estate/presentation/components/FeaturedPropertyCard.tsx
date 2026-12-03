@@ -1,7 +1,7 @@
 import { Heart, MapPin, Star } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { Property } from '../../domain/entities/Property';
-import { formatINR } from '../../domain/value-objects/PropertyCategory';
+import { formatNaira } from '../../domain/value-objects/PropertyCategory';
 import { cardReveal } from '@core/presentation/animations/motionPresets';
 
 interface FeaturedPropertyCardProps {
@@ -20,7 +20,7 @@ export function FeaturedPropertyCard({
       variants={cardReveal}
       whileTap={{ scale: 0.97 }}
       onClick={() => onSelect(property.id)}
-      className="group relative w-[166px] h-[196px] shrink-0 rounded-[24px] overflow-hidden cursor-pointer shadow-[0_12px_26px_rgba(20,24,33,0.1)] select-none"
+      className="group relative w-[176px] h-[222px] shrink-0 rounded-[24px] overflow-hidden cursor-pointer shadow-[0_10px_24px_rgba(17,24,39,0.1)] select-none"
     >
       <img
         src={property.heroImage}
@@ -30,11 +30,11 @@ export function FeaturedPropertyCard({
       />
 
       {/* Bottom Gradient Vignette */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0D1017]/90 via-[#0D1017]/20 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
 
       {/* Top-right Price Pill */}
-      <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#141821]/55 backdrop-blur-md text-[10px] font-semibold text-white tracking-tight">
-        {formatINR(property.price, property.pricePeriod)}
+      <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md text-[10px] font-semibold text-white tracking-tight">
+        {formatNaira(property.price, property.pricePeriod)}
       </div>
 
       {/* Bottom Info + Heart */}
@@ -57,12 +57,11 @@ export function FeaturedPropertyCard({
           </div>
         </div>
 
-        {/* Clean Minimal Heart matching reference UI */}
         <motion.button
           type="button"
           whileTap={{ scale: 0.75 }}
-          animate={property.isFavorite ? { scale: [1, 1.35, 0.9, 1] } : { scale: 1 }}
-          transition={{ duration: 0.34 }}
+          animate={property.isFavorite ? { scale: [1, 1.32, 0.92, 1] } : { scale: 1 }}
+          transition={{ duration: 0.32 }}
           onClick={(e) => {
             e.stopPropagation();
             onToggleFavorite(property.id);
