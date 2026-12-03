@@ -1,0 +1,48 @@
+import { motion } from 'framer-motion';
+import type { Property } from '../../domain/entities/Property';
+import { AgentHeader } from '../components/AgentHeader';
+import { PublicFacilitiesGrid } from '../components/PublicFacilitiesGrid';
+import { InteractiveLocationMap } from '../components/InteractiveLocationMap';
+import { ReviewsCarousel } from '../components/ReviewsCarousel';
+
+interface AgentAndLocationScreenProps {
+  property: Property;
+  onSeeAllReviews?: () => void;
+  onBookNow: () => void;
+}
+
+export function AgentAndLocationScreen({
+  property,
+  onSeeAllReviews,
+  onBookNow,
+}: AgentAndLocationScreenProps) {
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-2">
+        <AgentHeader agent={property.agent} />
+        <PublicFacilitiesGrid facilities={property.facilities} />
+        <InteractiveLocationMap
+          location={property.location}
+          propertyTitle={property.title}
+        />
+        <ReviewsCarousel
+          reviews={property.reviews}
+          totalCount={property.totalReviewsCount}
+          onSeeAll={onSeeAllReviews}
+        />
+      </div>
+
+      <div className="px-4 pt-2 pb-2">
+        <motion.button
+          type="button"
+          whileHover={{ scale: 1.01 }}
+          whileTap={{ scale: 0.97 }}
+          onClick={onBookNow}
+          className="w-full h-[50px] rounded-[16px] bg-[#141821] text-white text-[14px] font-semibold shadow-[0_10px_24px_rgba(20,24,33,0.22)]"
+        >
+          Book now
+        </motion.button>
+      </div>
+    </div>
+  );
+}
