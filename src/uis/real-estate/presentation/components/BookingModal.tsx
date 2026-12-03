@@ -1,8 +1,11 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Calendar, CheckCircle2, User } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { Calendar, CheckCircle2, User } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BottomSheet, Button, Input } from '@core/presentation/ui-kit';
-import type { BookingConfirmation, BookingRequest } from '../../domain/entities/BookingRequest';
+import type {
+  BookingConfirmation,
+  BookingRequest,
+} from '../../domain/entities/BookingRequest';
 import type { Property } from '../../domain/entities/Property';
 import { formatNairaSpaced } from '../../domain/value-objects/PropertyCategory';
 
@@ -49,8 +52,7 @@ export function BookingModal({
     onClose();
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
     if (!property) return;
     setError(null);
     setSubmitting(true);
@@ -88,99 +90,183 @@ export function BookingModal({
           : undefined
       }
     >
-      {property &&
-        (confirmation ? (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="py-4 text-center"
-          >
-            <div className="w-12 h-12 rounded-full bg-[#EFF5F3] text-[#0D4A3E] flex items-center justify-center mx-auto mb-3">
-              <CheckCircle2 className="w-7 h-7" />
-            </div>
-            <p className="text-[13.5px] font-bold text-[#111827]">
+      {property ? (
+        confirmation ? (
+          <View style={styles.confirmBox}>
+            <View style={styles.confirmIcon}>
+              <CheckCircle2 size={28} color="#0D4A3E" />
+            </View>
+            <Text style={styles.confirmTitle}>
               {confirmation.tourType} with {property.agent.name}
-            </p>
-            <p className="text-[11.5px] text-[#6B7280] mt-1">
+            </Text>
+            <Text style={styles.confirmMeta}>
               {confirmation.moveInDate} at {confirmation.timeSlot} · Ref:{' '}
-              <span className="font-bold text-[#0D4A3E]">
-                {confirmation.confirmationId}
-              </span>
-            </p>
-            <Button fullWidth size="md" onClick={handleClose} className="mt-5">
+              <Text style={styles.confirmRef}>{confirmation.confirmationId}</Text>
+            </Text>
+            <Button fullWidth size="md" onPress={handleClose} style={{ marginTop: 18 }}>
               Done
             </Button>
-          </motion.div>
+          </View>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <div className="grid grid-cols-2 gap-2">
+          <View style={styles.form}>
+            <View style={styles.tourRow}>
               {(['In-Person Inspection', 'Live Video Tour'] as const).map((mode) => {
                 const active = tourType === mode;
                 return (
-                  <button
+                  <Pressable
                     key={mode}
-                    type="button"
-                    onClick={() => setTourType(mode)}
-                    className={`h-9 rounded-xl text-[11px] font-semibold border transition-colors ${
-                      active
-                        ? 'bg-[#0D4A3E] text-white border-[#0D4A3E]'
-                        : 'bg-[#F9FAFB] text-[#374151] border-[#E2E8E5]'
-                    }`}
+                    onPress={() => setTourType(mode)}
+                    style={[styles.tourBtn, active && styles.tourBtnActive]}
                   >
-                    {mode}
-                  </button>
+                    <Text
+                      style={[styles.tourText, active && styles.tourTextActive]}
+                    >
+                      {mode}
+                    </Text>
+                  </Pressable>
                 );
               })}
-            </div>
+            </View>
 
             <Input
               label="Full Name"
-              leftIcon={<User className="w-4 h-4" />}
+              leftIcon={<User size={15} color="#9CA3AF" />}
               value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              onChangeText={setFullName}
               placeholder="Chidi Okonkwo"
             />
 
             <Input
               label="Phone or Email"
               value={phoneOrEmail}
-              onChange={(e) => setPhoneOrEmail(e.target.value)}
+              onChangeText={setPhoneOrEmail}
               placeholder="chidi@gmail.com or +234..."
             />
 
-            <div>
-              <Input
-                label="Preferred Date & Time"
-                type="date"
-                leftIcon={<Calendar className="w-4 h-4" />}
-                value={moveInDate}
-                onChange={(e) => setMoveInDate(e.target.value)}
-              />
-              <div className="grid grid-cols-3 gap-2 mt-2">
-                {TIME_SLOTS.map((slot) => (
-                  <button
+            <Input
+              label="Preferred Date (YYYY-MM-DD)"
+              leftIcon={<Calendar size={15} color="#9CA3AF" />}
+              value={moveInDate}
+              onChangeText={setMoveInDate}
+              placeholder="2026-12-15"
+            />
+
+            <View style={styles.slotsRow}>
+              {TIME_SLOTS.map((slot) => {
+                const active = timeSlot === slot;
+                return (
+                  <Pressable
                     key={slot}
-                    type="button"
-                    onClick={() => setTimeSlot(slot)}
-                    className={`h-8 rounded-lg text-[11px] font-semibold transition-colors ${
-                      timeSlot === slot
-                        ? 'bg-[#EFF5F3] text-[#0D4A3E] ring-1 ring-[#0D4A3E]'
-                        : 'bg-[#F4F6F5] text-[#6B7280]'
-                    }`}
+                    onPress={() => setTimeSlot(slot)}
+                    style={[styles.slotBtn, active && styles.slotBtnActive]}
                   >
-                    {slot}
-                  </button>
-                ))}
-              </div>
-            </div>
+                    <Text style={[styles.slotText, active && styles.slotTextActive]}>
+                      {slot}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
 
-            {error && <p className="text-[11.5px] font-medium text-[#DC2626]">{error}</p>}
+            {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-            <Button type="submit" fullWidth disabled={submitting}>
+            <Button fullWidth disabled={submitting} onPress={handleSubmit}>
               {submitting ? 'Confirming...' : 'Confirm Booking'}
             </Button>
-          </form>
-        ))}
+          </View>
+        )
+      ) : null}
     </BottomSheet>
   );
 }
+
+const styles = StyleSheet.create({
+  confirmBox: {
+    alignItems: 'center',
+    paddingVertical: 14,
+  },
+  confirmIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#EFF5F3',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+  },
+  confirmTitle: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: '#111827',
+    textAlign: 'center',
+  },
+  confirmMeta: {
+    fontSize: 11.5,
+    color: '#6B7280',
+    marginTop: 4,
+    textAlign: 'center',
+  },
+  confirmRef: {
+    fontWeight: '700',
+    color: '#0D4A3E',
+  },
+  form: {
+    gap: 12,
+  },
+  tourRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  tourBtn: {
+    flex: 1,
+    height: 36,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E2E8E5',
+    backgroundColor: '#F9FAFB',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tourBtnActive: {
+    backgroundColor: '#0D4A3E',
+    borderColor: '#0D4A3E',
+  },
+  tourText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#374151',
+  },
+  tourTextActive: {
+    color: '#FFFFFF',
+  },
+  slotsRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  slotBtn: {
+    flex: 1,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: '#F4F6F5',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  slotBtnActive: {
+    backgroundColor: '#EFF5F3',
+    borderWidth: 1,
+    borderColor: '#0D4A3E',
+  },
+  slotText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#6B7280',
+  },
+  slotTextActive: {
+    color: '#0D4A3E',
+  },
+  errorText: {
+    fontSize: 11.5,
+    fontWeight: '500',
+    color: '#DC2626',
+  },
+});

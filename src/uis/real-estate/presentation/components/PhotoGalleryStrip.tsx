@@ -1,9 +1,10 @@
-import { motion } from 'framer-motion';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { resolveImageAsset } from '@core/assets/imageAssets';
 
 interface PhotoGalleryStripProps {
   photos: readonly string[];
   onSelectPhoto: (index: number) => void;
-  onSeeAll: () => void;
+  onSeeAll?: () => void;
 }
 
 export function PhotoGalleryStrip({
@@ -12,39 +13,70 @@ export function PhotoGalleryStrip({
   onSeeAll,
 }: PhotoGalleryStripProps) {
   return (
-    <section className="px-4 mt-4">
-      <div className="flex items-center justify-between mb-2.5">
-        <h3 className="text-[14.5px] font-bold text-[#111827]">Photos</h3>
-        <button
-          type="button"
-          onClick={onSeeAll}
-          className="text-[11.5px] font-semibold text-[#0D4A3E] hover:text-[#0A3B31] transition-colors"
-        >
-          See all
-        </button>
-      </div>
+    <View style={styles.wrap}>
+      <View style={styles.header}>
+        <Text style={styles.title}>Photos</Text>
+        <Pressable onPress={onSeeAll}>
+          <Text style={styles.seeAll}>See all</Text>
+        </Pressable>
+      </View>
 
-      <div className="grid grid-cols-4 gap-2.5">
-        {photos.slice(0, 4).map((photo, index) => (
-          <motion.button
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.strip}
+      >
+        {photos.map((photo, index) => (
+          <Pressable
             key={`${photo}-${index}`}
-            type="button"
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: index * 0.05, duration: 0.25 }}
-            whileHover={{ scale: 1.04, y: -2 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => onSelectPhoto(index)}
-            className="aspect-square rounded-[14px] overflow-hidden shadow-sm ring-1 ring-black/5"
+            onPress={() => onSelectPhoto(index)}
+            style={styles.thumbWrap}
           >
-            <img
-              src={photo}
-              alt={`Property photo ${index + 1}`}
-              className="w-full h-full object-cover"
+            <Image
+              source={resolveImageAsset(photo)}
+              style={styles.thumb}
+              resizeMode="cover"
             />
-          </motion.button>
+          </Pressable>
         ))}
-      </div>
-    </section>
+      </ScrollView>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  wrap: {
+    paddingHorizontal: 16,
+    marginTop: 16,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  title: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  seeAll: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: '#0D4A3E',
+  },
+  strip: {
+    gap: 10,
+  },
+  thumbWrap: {
+    width: 68,
+    height: 68,
+    borderRadius: 16,
+    overflow: 'hidden',
+    backgroundColor: '#F3F4F6',
+  },
+  thumb: {
+    width: '100%',
+    height: '100%',
+  },
+});

@@ -1,5 +1,6 @@
-import { Heart } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Heart } from 'lucide-react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { resolveImageAsset } from '@core/assets/imageAssets';
 import type { Property } from '../../domain/entities/Property';
 import { formatNaira } from '../../domain/value-objects/PropertyCategory';
 
@@ -15,50 +16,92 @@ export function NearbyPropertyCard({
   onToggleFavorite,
 }: NearbyPropertyCardProps) {
   return (
-    <motion.div
-      whileTap={{ scale: 0.97 }}
-      onClick={() => onSelect(property.id)}
-      className="flex items-center gap-3 w-[212px] shrink-0 p-2.5 rounded-[18px] bg-white shadow-[0_4px_18px_rgba(17,24,39,0.05)] border border-[#EEF1F0] cursor-pointer select-none"
+    <Pressable
+      onPress={() => onSelect(property.id)}
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      <div className="w-[52px] h-[52px] rounded-[13px] overflow-hidden shrink-0">
-        <img
-          src={property.heroImage}
-          alt={property.title}
-          draggable={false}
-          className="w-full h-full object-cover"
-        />
-      </div>
+      <Image
+        source={resolveImageAsset(property.heroImage)}
+        style={styles.thumb}
+        resizeMode="cover"
+      />
 
-      <div className="flex-1 min-w-0">
-        <h4 className="text-[13px] font-bold text-[#111827] truncate">
+      <View style={styles.info}>
+        <Text style={styles.title} numberOfLines={1}>
           {property.title}
-        </h4>
-        <p className="text-[10.5px] text-[#6B7280] truncate">{property.neighborhood}</p>
-        <p className="text-[11.5px] font-bold text-[#0D4A3E] mt-0.5 truncate">
+        </Text>
+        <Text style={styles.loc} numberOfLines={1}>
+          {property.neighborhood}
+        </Text>
+        <Text style={styles.price} numberOfLines={1}>
           {formatNaira(property.price, property.pricePeriod)}
-        </p>
-      </div>
+        </Text>
+      </View>
 
-      <motion.button
-        type="button"
-        whileTap={{ scale: 0.76 }}
-        animate={property.isFavorite ? { scale: [1, 1.3, 0.92, 1] } : { scale: 1 }}
-        transition={{ duration: 0.3 }}
-        onClick={(e) => {
+      <Pressable
+        onPress={(e) => {
           e.stopPropagation();
           onToggleFavorite(property.id);
         }}
-        aria-label={property.isFavorite ? 'Unfavorite' : 'Favorite'}
-        className="p-1.5 shrink-0"
+        hitSlop={8}
+        style={styles.heartBtn}
       >
         <Heart
-          className={`w-[16px] h-[16px] transition-colors ${
-            property.isFavorite
-              ? 'fill-[#EF4444] text-[#EF4444]'
-              : 'fill-[#D1D5DB] text-[#D1D5DB]'
-          }`}
+          size={16}
+          color={property.isFavorite ? '#EF4444' : '#D1D5DB'}
+          fill={property.isFavorite ? '#EF4444' : '#D1D5DB'}
         />
-      </motion.button>
-    </motion.div>
+      </Pressable>
+    </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  card: {
+    width: 214,
+    padding: 10,
+    borderRadius: 18,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#EEF1F0',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    shadowColor: '#111827',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 12,
+    elevation: 2,
+  },
+  pressed: {
+    transform: [{ scale: 0.97 }],
+  },
+  thumb: {
+    width: 52,
+    height: 52,
+    borderRadius: 13,
+  },
+  info: {
+    flex: 1,
+    minWidth: 0,
+  },
+  title: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  loc: {
+    fontSize: 10.5,
+    color: '#6B7280',
+    marginTop: 1,
+  },
+  price: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#0D4A3E',
+    marginTop: 2,
+  },
+  heartBtn: {
+    padding: 4,
+  },
+});

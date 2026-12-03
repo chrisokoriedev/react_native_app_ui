@@ -1,43 +1,50 @@
 import type { ReactNode } from 'react';
-import { motion } from 'framer-motion';
-import { springSnappy } from '../animations/motionPresets';
+import { Pressable, StyleSheet, Text } from 'react-native';
 
 interface ChipProps {
   active?: boolean;
-  layoutId?: string;
-  onClick?: () => void;
+  onPress?: () => void;
   children: ReactNode;
-  className?: string;
 }
 
-export function Chip({
-  active = false,
-  layoutId,
-  onClick,
-  children,
-  className = '',
-}: ChipProps) {
+export function Chip({ active = false, onPress, children }: ChipProps) {
   return (
-    <motion.button
-      type="button"
-      whileTap={{ scale: 0.95 }}
-      onClick={onClick}
-      className={`relative px-4 h-9 rounded-[12px] text-[12px] font-semibold shrink-0 transition-colors cursor-pointer ${
-        active
-          ? 'text-white'
-          : 'text-[#374151] bg-white border border-[#EAEFED] shadow-[0_2px_8px_rgba(17,24,39,0.04)] hover:border-[#0D4A3E]/30'
-      } ${className}`}
+    <Pressable
+      onPress={onPress}
+      style={[
+        styles.chip,
+        active ? styles.chipActive : styles.chipInactive,
+      ]}
     >
-      {active && layoutId ? (
-        <motion.span
-          layoutId={layoutId}
-          transition={springSnappy}
-          className="absolute inset-0 rounded-[12px] bg-[#0D4A3E] shadow-[0_6px_14px_rgba(13,74,62,0.2)]"
-        />
-      ) : active ? (
-        <span className="absolute inset-0 rounded-[12px] bg-[#0D4A3E]" />
-      ) : null}
-      <span className="relative z-10 flex items-center justify-center gap-1.5">{children}</span>
-    </motion.button>
+      <Text style={[styles.text, active ? styles.textActive : styles.textInactive]}>
+        {children}
+      </Text>
+    </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  chip: {
+    paddingHorizontal: 15,
+    paddingVertical: 8,
+    borderRadius: 99,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chipActive: {
+    backgroundColor: '#0D4A3E',
+  },
+  chipInactive: {
+    backgroundColor: '#F4F6F5',
+  },
+  text: {
+    fontSize: 12.5,
+    fontWeight: '600',
+  },
+  textActive: {
+    color: '#FFFFFF',
+  },
+  textInactive: {
+    color: '#5B6561',
+  },
+});

@@ -1,4 +1,5 @@
-import { Star } from 'lucide-react';
+import { Star } from 'lucide-react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Avatar, BottomSheet } from '@core/presentation/ui-kit';
 import type { Review } from '../../domain/entities/Property';
 
@@ -16,41 +17,80 @@ export function ReviewsModal({
   onClose,
 }: ReviewsModalProps) {
   return (
-    <BottomSheet
-      isOpen={isOpen}
-      onClose={onClose}
-      title={`All Reviews (${totalCount})`}
-      maxHeightClass="max-h-[75%]"
-    >
-      <div className="space-y-3">
+    <BottomSheet isOpen={isOpen} onClose={onClose} title={`All Reviews (${totalCount})`}>
+      <View style={styles.list}>
         {reviews.map((review) => (
-          <div
-            key={review.id}
-            className="p-3.5 rounded-2xl bg-[#F9FAFB] border border-gray-100"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2.5">
+          <View key={review.id} style={styles.card}>
+            <View style={styles.topRow}>
+              <View style={styles.authorRow}>
                 <Avatar src={review.avatarUrl} alt={review.authorName} size="sm" />
-                <div>
-                  <h4 className="text-[12.5px] font-bold text-[#111827]">
-                    {review.authorName}
-                  </h4>
-                  <p className="text-[10.5px] text-[#6B7280]">{review.authorRole}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#FEF9C3]">
-                <Star className="w-3 h-3 fill-[#FACC15] text-[#FACC15]" />
-                <span className="text-[11px] font-bold text-[#111827]">
-                  {review.rating.toFixed(1)}
-                </span>
-              </div>
-            </div>
-            <p className="text-[11.5px] leading-relaxed text-[#4B5563]">
-              {review.comment}
-            </p>
-          </div>
+                <View>
+                  <Text style={styles.name}>{review.authorName}</Text>
+                  <Text style={styles.role}>{review.authorRole}</Text>
+                </View>
+              </View>
+
+              <View style={styles.ratingPill}>
+                <Star size={11} color="#FACC15" fill="#FACC15" />
+                <Text style={styles.rating}>{review.rating.toFixed(1)}</Text>
+              </View>
+            </View>
+            <Text style={styles.comment}>{review.comment}</Text>
+          </View>
         ))}
-      </div>
+      </View>
     </BottomSheet>
   );
 }
+
+const styles = StyleSheet.create({
+  list: {
+    gap: 10,
+  },
+  card: {
+    padding: 14,
+    borderRadius: 16,
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1,
+    borderColor: '#F3F4F6',
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  authorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  name: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  role: {
+    fontSize: 10.5,
+    color: '#6B7280',
+  },
+  ratingPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+    backgroundColor: '#FEF9C3',
+  },
+  rating: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  comment: {
+    fontSize: 11.5,
+    lineHeight: 17,
+    color: '#4B5563',
+  },
+});

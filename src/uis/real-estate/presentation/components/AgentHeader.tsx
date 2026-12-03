@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { MessageCircle, Phone } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { MessageCircle, Phone } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Avatar } from '@core/presentation/ui-kit';
 import type { Agent } from '../../domain/entities/Property';
-import { springSnappy } from '@core/presentation/animations/motionPresets';
 
 interface AgentHeaderProps {
   agent: Agent;
@@ -15,68 +14,103 @@ export function AgentHeader({ agent, onMessageAgent }: AgentHeaderProps) {
 
   const triggerToast = (msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast(null), 2200);
+    setTimeout(() => setToast(null), 2200);
   };
 
   return (
-    <div className="relative px-4 pt-4 pb-2">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
+    <View style={styles.wrap}>
+      <View style={styles.row}>
+        <View style={styles.agentInfo}>
           <Avatar src={agent.avatarUrl} alt={agent.name} size="md" />
-          <div>
-            <h3 className="text-[14px] font-bold text-[#111827] leading-tight">
-              {agent.name}
-            </h3>
-            <p className="text-[11px] font-medium text-[#6B7280] mt-0.5">
-              {agent.role}
-            </p>
-          </div>
-        </div>
+          <View>
+            <Text style={styles.name}>{agent.name}</Text>
+            <Text style={styles.role}>{agent.role}</Text>
+          </View>
+        </View>
 
-        <div className="flex items-center gap-1.5">
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.88 }}
-            onClick={() => triggerToast(`Calling ${agent.name} (${agent.phone})...`)}
-            aria-label={`Call ${agent.name}`}
-            className="w-9 h-9 rounded-full text-[#0D4A3E] flex items-center justify-center hover:bg-[#EFF5F3] transition-colors"
+        <View style={styles.actions}>
+          <Pressable
+            onPress={() => triggerToast(`Calling ${agent.name} (${agent.phone})...`)}
+            accessibilityLabel={`Call ${agent.name}`}
+            style={styles.iconBtn}
           >
-            <Phone className="w-[18px] h-[18px] stroke-[1.8]" />
-          </motion.button>
-
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.88 }}
-            onClick={() => {
+            <Phone size={18} color="#0D4A3E" strokeWidth={1.8} />
+          </Pressable>
+          <Pressable
+            onPress={() => {
               if (onMessageAgent) {
                 onMessageAgent();
               } else {
                 triggerToast(`Opening chat with ${agent.name}...`);
               }
             }}
-            aria-label={`Message ${agent.name}`}
-            className="w-9 h-9 rounded-full text-[#0D4A3E] flex items-center justify-center hover:bg-[#EFF5F3] transition-colors"
+            accessibilityLabel={`Message ${agent.name}`}
+            style={styles.iconBtn}
           >
-            <MessageCircle className="w-[18px] h-[18px] stroke-[1.8]" />
-          </motion.button>
-        </div>
-      </div>
+            <MessageCircle size={18} color="#0D4A3E" strokeWidth={1.8} />
+          </Pressable>
+        </View>
+      </View>
 
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            initial={{ opacity: 0, y: -6, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.95 }}
-            transition={springSnappy}
-            className="mt-2 px-3 py-1.5 rounded-xl bg-[#0D4A3E] text-white text-[11px] font-medium shadow-md"
-          >
-            {toast}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+      {toast ? (
+        <View style={styles.toast}>
+          <Text style={styles.toastText}>{toast}</Text>
+        </View>
+      ) : null}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  wrap: {
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 6,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  agentInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  name: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  role: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: '#6B7280',
+    marginTop: 1,
+  },
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  iconBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#EFF5F3',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  toast: {
+    marginTop: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 12,
+    backgroundColor: '#0D4A3E',
+  },
+  toastText: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: '#FFFFFF',
+  },
+});

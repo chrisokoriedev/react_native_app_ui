@@ -1,33 +1,28 @@
-# React App UIs — Multi-UI Showcase (Clean Architecture)
+# React Native App UIs — Multi-UI Clean Architecture Showcase
 
-A multi-UI React showcase repository built with **TypeScript**, **Tailwind CSS**, **Framer Motion**, and **Clean Architecture**.
+An Expo + React Native mobile showcase repository built with **Clean Architecture** (`domain/`, `application/`, `infrastructure/`, `presentation/`) and a shared React Native UI Kit (`@core/presentation/ui-kit`), targeting **Android**, **iOS**, and **Web** (`react-native-web`).
 
-## Repository Structure
+## UI Concepts Included
 
-```text
-src/
-├── core/                         # Shared primitives across all UIs
-│   ├── domain/UiModule.ts        # Contract every UI module implements
-│   └── presentation/             # Shared PhoneFrame & motion presets
-├── uis/
-│   ├── registry.ts               # Central registry of all UIs in this repo
-│   └── real-estate/              # UI #01: Real Estate Discovery & Booking
-│       ├── domain/               # Pure entities, value objects, repository ports
-│       ├── application/          # Use cases & React state adapter hooks
-│       ├── infrastructure/       # Repository implementations & mock data
-│       └── presentation/         # Animated screens, components & modals
-└── app/
-    └── ShowcaseShell.tsx         # Multi-UI switcher & preview shell
+1. **01 · HavenNG Real Estate (`src/uis/real-estate/`)** — Nigerian Naira (`₦`) property discovery across Lagos, Abuja, Port Harcourt, and Aba with Intro, Google/Email OTP Auth, Discover, Explore Map, Property Details, Cost Breakdown sheet, Inspection Booking, and Agent Messages.
+2. **02 · KoloPay Naira Wallet (`src/uis/fintech-wallet/`)** — Nigerian Naira wallet with balance privacy toggle, virtual card freeze/unfreeze, NIP transfers, savings pots, and transaction receipts.
+3. **03 · Zuri Stays & Concierge (`src/uis/hospitality-stays/`)** — Boutique Nigerian getaway stays with interactive night/guest calculator, concierge add-ons, and trip itineraries.
+
+## Running on Android
+
+```bash
+npm install
+npx expo start --android
 ```
 
-## Adding a New UI Module
+- **Physical Android device:** Install **Expo Go** from Google Play, run `npx expo start`, and scan the QR code.
+- **Android Emulator:** Start an emulator in Android Studio, then run `npm run android`.
+- **Browser Preview:** Run `npm run web` (`http://localhost:5173`).
 
-1. Create a new folder under `src/uis/<ui-name>/` with `domain/`, `application/`, `infrastructure/`, and `presentation/`.
-2. Export a `UiModuleManifest` from `src/uis/<ui-name>/index.ts`.
-3. Register it in `src/uis/registry.ts`.
+## Checks & Tests
 
-## Scripts
-
-- `npm run dev` — Start Vite dev server
-- `npm run build` — Typecheck and build production bundle
-- `npm test` — Run Clean Architecture unit tests
+```bash
+npm run lint
+npm test
+npm run build:web
+```

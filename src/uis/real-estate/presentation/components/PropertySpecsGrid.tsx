@@ -1,47 +1,75 @@
-import { Bath, BedDouble, CarFront, Clock, Maximize2, Sofa } from 'lucide-react';
-import { motion } from 'framer-motion';
+import {
+  Armchair,
+  Bath,
+  BedDouble,
+  Calendar,
+  Car,
+  Maximize2,
+} from 'lucide-react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import type { PropertySpecs } from '../../domain/entities/Property';
-import { staggerContainer, fadeSlideUp } from '@core/presentation/animations/motionPresets';
 
 interface PropertySpecsGridProps {
   specs: PropertySpecs;
 }
 
 export function PropertySpecsGrid({ specs }: PropertySpecsGridProps) {
-  const items = [
-    { icon: BedDouble, value: String(specs.bedrooms), label: 'Bedrooms' },
-    { icon: Bath, value: String(specs.bathrooms), label: 'Bathrooms' },
-    { icon: Maximize2, value: String(specs.areaSqft), label: 'Area (in sqft)' },
-    { icon: Clock, value: String(specs.builtYear), label: 'Built in year' },
-    { icon: Sofa, value: String(specs.livingRooms), label: 'Living Room' },
-    { icon: CarFront, value: `${specs.parkingCars} Cars`, label: 'Parking (indoor)' },
+  const rows = [
+    { icon: BedDouble, label: `${specs.bedrooms} Bedroom` },
+    { icon: Bath, label: `${specs.bathrooms} Bath` },
+    { icon: Maximize2, label: `${specs.areaSqft.toLocaleString()} sq ft` },
+    { icon: Calendar, label: `Built ${specs.builtYear}` },
+    { icon: Armchair, label: `${specs.livingRooms} Living` },
+    { icon: Car, label: `${specs.parkingCars} Parking` },
   ];
 
   return (
-    <section className="px-4 mt-4">
-      <h3 className="text-[14.5px] font-bold text-[#141821] mb-3">Property Details</h3>
-      <motion.div
-        variants={staggerContainer}
-        initial="hidden"
-        animate="visible"
-        className="grid grid-cols-3 gap-x-2 gap-y-3.5"
-      >
-        {items.map(({ icon: Icon, value, label }) => (
-          <motion.div
-            key={label}
-            variants={fadeSlideUp}
-            className="flex flex-col items-start"
-          >
-            <div className="flex items-center gap-1.5 text-[#141821]">
-              <Icon className="w-[15px] h-[15px] text-[#6B7280] stroke-[1.7]" />
-              <span className="text-[12px] font-bold">{value}</span>
-            </div>
-            <span className="text-[10px] font-medium text-[#6B7280] mt-0.5 leading-tight">
-              {label}
-            </span>
-          </motion.div>
-        ))}
-      </motion.div>
-    </section>
+    <View style={styles.wrap}>
+      <Text style={styles.heading}>Property Details</Text>
+      <View style={styles.grid}>
+        {rows.map((row) => {
+          const Icon = row.icon;
+          return (
+            <View key={row.label} style={styles.cell}>
+              <Icon size={14} color="#6B7280" strokeWidth={1.8} />
+              <Text style={styles.label} numberOfLines={1}>
+                {row.label}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  wrap: {
+    paddingHorizontal: 16,
+    marginTop: 18,
+  },
+  heading: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: '#111827',
+    marginBottom: 10,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: 10,
+  },
+  cell: {
+    width: '33.33%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingRight: 4,
+  },
+  label: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: '#4B5563',
+    flexShrink: 1,
+  },
+});

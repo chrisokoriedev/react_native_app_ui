@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { springSnappy } from '@core/presentation/animations/motionPresets';
+import { ArrowRight } from 'lucide-react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { resolveImageAsset } from '@core/assets/imageAssets';
+import { Button } from '@core/presentation/ui-kit';
 
 interface IntroScreenProps {
   onFinish: () => void;
@@ -13,7 +14,7 @@ const SLIDES = [
     id: 'discover',
     title: 'Find homes you can actually trust',
     description:
-      'Browse physically inspected houses, duplexes, and apartments across Lagos, Abuja, and Aba.',
+      'Browse physically inspected houses, duplexes, shortlets, and apartments across Lagos, Abuja, Port Harcourt, and Aba.',
     image: '/images/classical-house.jpg',
   },
   {
@@ -38,87 +39,142 @@ export function IntroScreen({ onFinish, onSkipToApp }: IntroScreenProps) {
   const isLast = step === SLIDES.length - 1;
 
   return (
-    <div className="flex flex-col h-full bg-white px-5 pt-4 pb-4">
-      {/* Minimal Header */}
-      <div className="flex items-center justify-between mb-4">
-        <span className="text-[15px] font-extrabold tracking-tight text-[#0D4A3E]">
-          haven
-        </span>
-        <button
-          type="button"
-          onClick={onSkipToApp}
-          className="text-[12.5px] font-semibold text-[#6B7773] hover:text-[#0F1F1C] transition-colors px-1 py-1"
-        >
-          Skip
-        </button>
-      </div>
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.brand}>haven</Text>
+        <Pressable onPress={onSkipToApp}>
+          <Text style={styles.skip}>Skip</Text>
+        </Pressable>
+      </View>
 
-      {/* Editorial Photo & Copy */}
-      <div className="flex-1 min-h-0 flex flex-col">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={current.id}
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -24 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="flex-1 min-h-0 flex flex-col"
-          >
-            <div className="flex-1 min-h-[250px] max-h-[360px] rounded-[26px] overflow-hidden shadow-[0_14px_32px_rgba(15,31,28,0.08)]">
-              <img
-                src={current.image}
-                alt={current.title}
-                className="w-full h-full object-cover"
-              />
-            </div>
+      <View style={styles.slideArea}>
+        <View style={styles.imageCard}>
+          <Image
+            source={resolveImageAsset(current.image)}
+            style={styles.image}
+            resizeMode="cover"
+          />
+        </View>
 
-            <div className="mt-6">
-              <h1 className="text-[23px] font-bold text-[#111827] leading-[1.22] tracking-[-0.02em]">
-                {current.title}
-              </h1>
-              <p className="mt-2.5 text-[13px] leading-[1.6] text-[#6B7280]">
-                {current.description}
-              </p>
-            </div>
-          </motion.div>
-        </AnimatePresence>
-      </div>
+        <View style={styles.copyBox}>
+          <Text style={styles.title}>{current.title}</Text>
+          <Text style={styles.desc}>{current.description}</Text>
+        </View>
+      </View>
 
-      {/* Dots + Action */}
-      <div className="mt-5 space-y-4">
-        <div className="flex items-center justify-center gap-2">
+      <View style={styles.footer}>
+        <View style={styles.dotsRow}>
           {SLIDES.map((slide, idx) => {
             const active = idx === step;
             return (
-              <button
+              <Pressable
                 key={slide.id}
-                type="button"
-                aria-label={`Slide ${idx + 1}`}
-                onClick={() => setStep(idx)}
-                className="py-1"
+                onPress={() => setStep(idx)}
+                style={styles.dotHit}
               >
-                <motion.span
-                  layout
-                  transition={springSnappy}
-                  className={`block h-1.5 rounded-full transition-colors ${
-                    active ? 'w-6 bg-[#0D4A3E]' : 'w-1.5 bg-[#D1D8D5]'
-                  }`}
-                />
-              </button>
+                <View style={[styles.dot, active ? styles.dotActive : styles.dotIdle]} />
+              </Pressable>
             );
           })}
-        </div>
+        </View>
 
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.98 }}
-          onClick={() => (isLast ? onFinish() : setStep((s) => s + 1))}
-          className="w-full h-[50px] rounded-[14px] bg-[#0D4A3E] hover:bg-[#0A3B31] text-white text-[14px] font-semibold flex items-center justify-center gap-2 transition-colors"
+        <Button
+          fullWidth
+          onPress={() => (isLast ? onFinish() : setStep((s) => s + 1))}
         >
-          <span>{isLast ? 'Get Started' : 'Next'}</span>
-          <ArrowRight className="w-4 h-4" />
-        </motion.button>
-      </div>
-    </div>
+          <Text style={styles.btnText}>{isLast ? 'Get Started' : 'Next'}</Text>
+          <ArrowRight size={16} color="#FFFFFF" />
+        </Button>
+      </View>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 20,
+    paddingTop: 14,
+    paddingBottom: 16,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  brand: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#0D4A3E',
+    letterSpacing: -0.4,
+  },
+  skip: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#6B7773',
+    padding: 4,
+  },
+  slideArea: {
+    flex: 1,
+  },
+  imageCard: {
+    flex: 1,
+    minHeight: 240,
+    maxHeight: 360,
+    borderRadius: 26,
+    overflow: 'hidden',
+    backgroundColor: '#F3F4F6',
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+  },
+  copyBox: {
+    marginTop: 22,
+  },
+  title: {
+    fontSize: 23,
+    fontWeight: '700',
+    color: '#111827',
+    lineHeight: 28,
+    letterSpacing: -0.4,
+  },
+  desc: {
+    marginTop: 10,
+    fontSize: 13,
+    lineHeight: 20,
+    color: '#6B7280',
+  },
+  footer: {
+    marginTop: 18,
+    gap: 16,
+  },
+  dotsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  dotHit: {
+    paddingVertical: 4,
+  },
+  dot: {
+    height: 6,
+    borderRadius: 99,
+  },
+  dotActive: {
+    width: 24,
+    backgroundColor: '#0D4A3E',
+  },
+  dotIdle: {
+    width: 6,
+    backgroundColor: '#D1D8D5',
+  },
+  btnText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
+});

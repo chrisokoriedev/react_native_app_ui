@@ -1,35 +1,54 @@
+import { Image, StyleSheet, View } from 'react-native';
+import { resolveImageAsset } from '../../assets/imageAssets';
+
 interface AvatarProps {
   src: string;
   alt: string;
   size?: 'sm' | 'md' | 'lg';
   online?: boolean;
-  className?: string;
 }
 
-const SIZE_MAP = {
-  sm: 'w-8 h-8',
-  md: 'w-10 h-10',
-  lg: 'w-11 h-11',
-};
+const SIZES = {
+  sm: 36,
+  md: 42,
+  lg: 48,
+} as const;
 
-export function Avatar({
-  src,
-  alt,
-  size = 'md',
-  online,
-  className = '',
-}: AvatarProps) {
+export function Avatar({ src, alt, size = 'md', online }: AvatarProps) {
+  const dim = SIZES[size];
   return (
-    <div className={`relative shrink-0 ${SIZE_MAP[size]} ${className}`}>
-      <img
-        src={src}
-        alt={alt}
-        draggable={false}
-        className="w-full h-full rounded-full object-cover ring-1 ring-black/10"
+    <View style={[styles.wrap, { width: dim, height: dim }]}>
+      <Image
+        source={resolveImageAsset(src)}
+        accessibilityLabel={alt}
+        style={[
+          styles.img,
+          { width: dim, height: dim, borderRadius: dim / 2 },
+        ]}
+        resizeMode="cover"
       />
-      {online ? (
-        <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
-      ) : null}
-    </div>
+      {online ? <View style={styles.onlineDot} /> : null}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  wrap: {
+    position: 'relative',
+  },
+  img: {
+    borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.08)',
+  },
+  onlineDot: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: 11,
+    height: 11,
+    borderRadius: 6,
+    backgroundColor: '#10B981',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
+});

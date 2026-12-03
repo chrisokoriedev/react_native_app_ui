@@ -1,6 +1,15 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ChevronLeft, Send } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { ChevronLeft, Send } from 'lucide-react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { Avatar } from '@core/presentation/ui-kit';
 import type { AgentConversation } from '../../domain/entities/Message';
 
@@ -22,14 +31,15 @@ export function MessagesScreen({
   onSelectProperty,
 }: MessagesScreenProps) {
   const [draft, setDraft] = useState('');
-  const endRef = useRef<HTMLDivElement | null>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView> | null>(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => {
+      scrollRef.current?.scrollToEnd({ animated: true });
+    }, 60);
   }, [activeConversation?.id, activeConversation?.messages.length]);
 
-  const handleSend = async (e: FormEvent) => {
-    e.preventDefault();
+  const handleSend = async () => {
     if (!activeConversation || !draft.trim()) return;
     const text = draft;
     setDraft('');
@@ -38,17 +48,18 @@ export function MessagesScreen({
 
   if (activeConversation) {
     return (
-      <div className="flex flex-col h-full bg-white">
-        {/* Chat Thread Header */}
-        <div className="flex items-center gap-2.5 px-4 pt-4 pb-3 border-b border-gray-100 shrink-0">
-          <button
-            type="button"
-            onClick={onBackToInbox}
-            aria-label="Back to messages inbox"
-            className="w-8 h-8 rounded-full bg-[#F4F6F5] flex items-center justify-center text-[#111827] hover:bg-[#EAEFED] transition-colors"
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.chatContainer}
+      >
+        <View style={styles.chatHeader}>
+          <Pressable
+            onPress={onBackToInbox}
+            accessibilityLabel="Back to messages inbox"
+            style={styles.backBtn}
           >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
+            <ChevronLeft size={16} color="#111827" />
+          </Pressable>
 
           <Avatar
             src={activeConversation.agentAvatar}
@@ -57,87 +68,81 @@ export function MessagesScreen({
             online={activeConversation.online}
           />
 
-          <div className="flex-1 min-w-0">
-            <h3 className="text-[13.5px] font-bold text-[#111827] truncate">
+          <View style={styles.chatHeaderMeta}>
+            <Text style={styles.agentName} numberOfLines={1}>
               {activeConversation.agentName}
-            </h3>
-            <button
-              type="button"
-              onClick={() => onSelectProperty(activeConversation.propertyId)}
-              className="text-[10.5px] font-semibold text-[#0D4A3E] truncate hover:underline block text-left"
-            >
-              {activeConversation.propertyTitle}
-            </button>
-          </div>
-        </div>
+            </Text>
+            <Pressable onPress={() => onSelectProperty(activeConversation.propertyId)}>
+              <Text style={styles.propLink} numberOfLines={1}>
+                {activeConversation.propertyTitle}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
 
-        {/* Messages Feed */}
-        <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 py-4 space-y-2.5 bg-[#FAFAFB]">
-          {activeConversation.messages.map((msg) => (
-            <motion.div
-              key={msg.id}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              className={`flex flex-col ${
-                msg.sender === 'user' ? 'items-end' : 'items-start'
-              }`}
-            >
-              <div
-                className={`max-w-[82%] px-3.5 py-2.5 rounded-2xl text-[12.5px] leading-relaxed ${
-                  msg.sender === 'user'
-                    ? 'bg-[#0D4A3E] text-white rounded-br-sm'
-                    : 'bg-white text-[#111827] border border-gray-100 shadow-xs rounded-bl-sm'
-                }`}
-              >
-                {msg.text}
-              </div>
-              <span className="text-[9.5px] text-[#9CA3AF] mt-1 px-1">
-                {msg.timestamp}
-              </span>
-            </motion.div>
-          ))}
-          <div ref={endRef} />
-        </div>
-
-        {/* Clean Pinned Chat Composer (no bottom tab dock underneath) */}
-        <form
-          onSubmit={handleSend}
-          className="shrink-0 flex items-center gap-2 px-4 py-3 bg-white border-t border-gray-100"
+        <ScrollView
+          ref={scrollRef}
+          style={styles.feed}
+          contentContainerStyle={styles.feedContent}
+          showsVerticalScrollIndicator={false}
         >
-          <input
-            type="text"
+          {activeConversation.messages.map((msg) => {
+            const isUser = msg.sender === 'user';
+            return (
+              <View
+                key={msg.id}
+                style={[styles.msgCol, isUser ? styles.msgColRight : styles.msgColLeft]}
+              >
+                <View
+                  style={[
+                    styles.bubble,
+                    isUser ? styles.bubbleUser : styles.bubbleAgent,
+                  ]}
+                >
+                  <Text style={[styles.msgText, isUser && styles.msgTextUser]}>
+                    {msg.text}
+                  </Text>
+                </View>
+                <Text style={styles.msgTime}>{msg.timestamp}</Text>
+              </View>
+            );
+          })}
+        </ScrollView>
+
+        <View style={styles.composer}>
+          <TextInput
             value={draft}
-            onChange={(e) => setDraft(e.target.value)}
+            onChangeText={setDraft}
             placeholder={`Message ${activeConversation.agentName}...`}
-            className="flex-1 h-11 px-4 rounded-2xl bg-[#F3F5F4] text-[12.5px] text-[#111827] placeholder:text-[#8E9692] focus:outline-none"
+            placeholderTextColor="#8E9692"
+            style={styles.composerInput}
+            onSubmitEditing={handleSend}
+            returnKeyType="send"
           />
-          <motion.button
-            type="submit"
-            whileTap={{ scale: 0.9 }}
-            aria-label="Send message"
-            className="w-11 h-11 rounded-2xl bg-[#0D4A3E] text-white flex items-center justify-center shrink-0"
+          <Pressable
+            onPress={handleSend}
+            accessibilityLabel="Send message"
+            style={styles.sendBtn}
           >
-            <Send className="w-4 h-4" />
-          </motion.button>
-        </form>
-      </div>
+            <Send size={16} color="#FFFFFF" />
+          </Pressable>
+        </View>
+      </KeyboardAvoidingView>
     );
   }
 
   return (
-    <div className="px-5 pt-2 pb-4 space-y-3">
-      <h2 className="text-[20px] font-bold text-[#111827]">Messages</h2>
+    <View style={styles.inboxWrap}>
+      <Text style={styles.inboxHeading}>Messages</Text>
 
-      <div className="divide-y divide-gray-100">
-        {conversations.map((conv) => {
+      <View style={styles.inboxList}>
+        {conversations.map((conv, idx) => {
           const lastMsg = conv.messages[conv.messages.length - 1];
           return (
-            <motion.button
+            <Pressable
               key={conv.id}
-              type="button"
-              whileTap={{ scale: 0.98 }}
-              onClick={() => onOpenConversation(conv.id)}
-              className="w-full text-left flex items-center gap-3 py-3 hover:bg-gray-50/70 transition-colors rounded-xl px-1"
+              onPress={() => onOpenConversation(conv.id)}
+              style={[styles.convRow, idx > 0 && styles.convBorder]}
             >
               <Avatar
                 src={conv.agentAvatar}
@@ -146,32 +151,211 @@ export function MessagesScreen({
                 online={conv.online}
               />
 
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <h4 className="text-[13.5px] font-bold text-[#111827] truncate">
+              <View style={styles.convBody}>
+                <View style={styles.convTop}>
+                  <Text style={styles.convAgent} numberOfLines={1}>
                     {conv.agentName}
-                  </h4>
-                  <span className="text-[10.5px] text-[#9CA3AF] shrink-0">
-                    {lastMsg?.timestamp}
-                  </span>
-                </div>
-                <p className="text-[11px] font-medium text-[#0D4A3E] truncate">
+                  </Text>
+                  <Text style={styles.convTime}>{lastMsg?.timestamp}</Text>
+                </View>
+                <Text style={styles.convProp} numberOfLines={1}>
                   {conv.propertyTitle}
-                </p>
-                <p className="text-[11.5px] text-[#6B7280] truncate mt-0.5">
+                </Text>
+                <Text style={styles.convLast} numberOfLines={1}>
                   {lastMsg?.text}
-                </p>
-              </div>
+                </Text>
+              </View>
 
-              {conv.unreadCount > 0 && (
-                <span className="w-5 h-5 rounded-full bg-[#0D4A3E] text-white text-[10px] font-bold flex items-center justify-center shrink-0">
-                  {conv.unreadCount}
-                </span>
-              )}
-            </motion.button>
+              {conv.unreadCount > 0 ? (
+                <View style={styles.unreadBadge}>
+                  <Text style={styles.unreadText}>{conv.unreadCount}</Text>
+                </View>
+              ) : null}
+            </Pressable>
           );
         })}
-      </div>
-    </div>
+      </View>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  chatContainer: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  chatHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
+  },
+  backBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#F4F6F5',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chatHeaderMeta: {
+    flex: 1,
+    minWidth: 0,
+  },
+  agentName: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  propLink: {
+    fontSize: 10.5,
+    fontWeight: '600',
+    color: '#0D4A3E',
+    marginTop: 1,
+  },
+  feed: {
+    flex: 1,
+    backgroundColor: '#FAFAFB',
+  },
+  feedContent: {
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    gap: 10,
+  },
+  msgCol: {
+    maxWidth: '84%',
+  },
+  msgColRight: {
+    alignSelf: 'flex-end',
+    alignItems: 'flex-end',
+  },
+  msgColLeft: {
+    alignSelf: 'flex-start',
+    alignItems: 'flex-start',
+  },
+  bubble: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 18,
+  },
+  bubbleUser: {
+    backgroundColor: '#0D4A3E',
+    borderBottomRightRadius: 4,
+  },
+  bubbleAgent: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#F3F4F6',
+    borderBottomLeftRadius: 4,
+  },
+  msgText: {
+    fontSize: 12.5,
+    lineHeight: 18,
+    color: '#111827',
+  },
+  msgTextUser: {
+    color: '#FFFFFF',
+  },
+  msgTime: {
+    fontSize: 9.5,
+    color: '#9CA3AF',
+    marginTop: 4,
+    paddingHorizontal: 4,
+  },
+  composer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1,
+    borderTopColor: '#F3F4F6',
+  },
+  composerInput: {
+    flex: 1,
+    height: 44,
+    borderRadius: 16,
+    backgroundColor: '#F3F5F4',
+    paddingHorizontal: 16,
+    fontSize: 12.5,
+    color: '#111827',
+  },
+  sendBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 16,
+    backgroundColor: '#0D4A3E',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  inboxWrap: {
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 16,
+    gap: 10,
+  },
+  inboxHeading: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  inboxList: {},
+  convRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 12,
+  },
+  convBorder: {
+    borderTopWidth: 1,
+    borderTopColor: '#F3F4F6',
+  },
+  convBody: {
+    flex: 1,
+    minWidth: 0,
+  },
+  convTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  convAgent: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  convTime: {
+    fontSize: 10.5,
+    color: '#9CA3AF',
+  },
+  convProp: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: '#0D4A3E',
+    marginTop: 1,
+  },
+  convLast: {
+    fontSize: 11.5,
+    color: '#6B7280',
+    marginTop: 2,
+  },
+  unreadBadge: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#0D4A3E',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  unreadText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+});

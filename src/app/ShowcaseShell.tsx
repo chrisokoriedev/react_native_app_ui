@@ -1,87 +1,247 @@
 import { useState } from 'react';
-import { ChevronDown, Layers } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { ChevronDown, Layers } from 'lucide-react-native';
+import {
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { UI_REGISTRY, getUiModuleById } from '@uis/registry';
-import { springSnappy } from '@core/presentation/animations/motionPresets';
 
 export function ShowcaseShell() {
   const [selectedUiId, setSelectedUiId] = useState<string>(UI_REGISTRY[0].id);
   const [switcherOpen, setSwitcherOpen] = useState(false);
 
+  const { width } = useWindowDimensions();
+  const isDesktopWeb = Platform.OS === 'web' && width >= 640;
+
   const activeUi = getUiModuleById(selectedUiId);
   const ActiveComponent = activeUi.Component;
 
   return (
-    <div className="relative min-h-[100dvh] bg-[radial-gradient(circle_at_top,_#EFF1F5_0%,_#E3E5EA_70%,_#DADCE3_100%)] text-[#141821]">
-      {/* Unobtrusive Top-Left Repo UI Switcher (visible on tablet/desktop) */}
-      <div className="hidden sm:block fixed top-4 left-5 z-30">
-        <button
-          type="button"
-          onClick={() => setSwitcherOpen((prev) => !prev)}
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white/85 backdrop-blur-md shadow-[0_6px_24px_rgba(20,24,33,0.08)] border border-white text-xs font-semibold text-[#141821] hover:bg-white transition-colors"
-        >
-          <span className="w-5 h-5 rounded-lg bg-[#0D4A3E] text-white flex items-center justify-center">
-            <Layers className="w-3 h-3" />
-          </span>
-          <span>{activeUi.title}</span>
-          <span className="px-1.5 py-0.5 rounded-md bg-[#EFF5F3] text-[10px] font-bold text-[#0D4A3E]">
-            {UI_REGISTRY.length}
-          </span>
-          <ChevronDown
-            className={`w-3.5 h-3.5 text-[#6B7280] transition-transform ${
-              switcherOpen ? 'rotate-180' : ''
-            }`}
-          />
-        </button>
-
-        <AnimatePresence>
-          {switcherOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -6, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -6, scale: 0.96 }}
-              transition={springSnappy}
-              className="mt-2 w-64 rounded-2xl bg-white/95 backdrop-blur-md p-2 shadow-[0_18px_40px_rgba(20,24,33,0.14)] border border-white"
-            >
-              <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">
-                Repo UIs ({UI_REGISTRY.length})
-              </div>
-              {UI_REGISTRY.map((ui, index) => {
-                const active = ui.id === activeUi.id;
-                return (
-                  <button
-                    key={ui.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedUiId(ui.id);
-                      setSwitcherOpen(false);
-                    }}
-                    className={`w-full text-left px-2.5 py-2 rounded-xl transition-colors ${
-                      active
-                        ? 'bg-[#141821] text-white'
-                        : 'hover:bg-gray-100 text-[#141821]'
-                    }`}
+    <View style={[styles.root, isDesktopWeb && styles.desktopBg]}>
+      {isDesktopWeb ? (
+        <View style={styles.desktopSwitcherWrap}>
+          <Pressable
+            onPress={() => setSwitcherOpen((prev) => !prev)}
+            style={styles.switcherBtn}
+          >
+            <View style={styles.switcherBadge}>
+              <Layers size={12} color="#FFFFFF" />
+            </View>
+            <Text style={styles.switcherTitle}>{activeUi.title}</Text>
+            <View style={styles.countPill}>
+              <Text style={styles.countText}>{UI_REGISTRY.length}</Text>
+            </View>
+            <ChevronDown size={14} color="#6B7280" />
+          </Pressable>
+        </View>
+      ) : (
+        <SafeAreaView edges={['top']} style={styles.nativeBarSafe}>
+          <View style={styles.nativeBar}>
+            {UI_REGISTRY.map((ui) => {
+              const active = ui.id === activeUi.id;
+              return (
+                <Pressable
+                  key={ui.id}
+                  onPress={() => setSelectedUiId(ui.id)}
+                  style={[styles.nativeTab, active && styles.nativeTabActive]}
+                >
+                  <Text
+                    style={[styles.nativeTabText, active && styles.nativeTabTextActive]}
+                    numberOfLines={1}
                   >
-                    <div className="text-xs font-bold">
-                      {String(index + 1).padStart(2, '0')} · {ui.title}
-                    </div>
-                    <div
-                      className={`text-[10.5px] mt-0.5 ${
-                        active ? 'text-white/75' : 'text-[#6B7280]'
-                      }`}
-                    >
-                      {ui.subtitle}
-                    </div>
-                  </button>
-                );
-              })}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+                    {ui.title.split(' ')[0]}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </SafeAreaView>
+      )}
 
-      {/* Active UI */}
-      <ActiveComponent />
-    </div>
+      <View style={styles.activeWrap}>
+        <ActiveComponent />
+      </View>
+
+      <Modal
+        visible={switcherOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setSwitcherOpen(false)}
+      >
+        <Pressable
+          style={styles.menuBackdrop}
+          onPress={() => setSwitcherOpen(false)}
+        >
+          <View style={styles.menuCard}>
+            <Text style={styles.menuHeading}>
+              REPO UIS ({UI_REGISTRY.length})
+            </Text>
+            {UI_REGISTRY.map((ui, index) => {
+              const active = ui.id === activeUi.id;
+              return (
+                <Pressable
+                  key={ui.id}
+                  onPress={() => {
+                    setSelectedUiId(ui.id);
+                    setSwitcherOpen(false);
+                  }}
+                  style={[styles.menuItem, active && styles.menuItemActive]}
+                >
+                  <Text style={[styles.menuTitle, active && styles.menuTitleActive]}>
+                    {String(index + 1).padStart(2, '0')} · {ui.title}
+                  </Text>
+                  <Text style={[styles.menuSub, active && styles.menuSubActive]}>
+                    {ui.subtitle}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </Pressable>
+      </Modal>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    width: '100%',
+    backgroundColor: '#FFFFFF',
+  },
+  desktopBg: {
+    backgroundColor: '#E6E9EE',
+  },
+  activeWrap: {
+    flex: 1,
+    width: '100%',
+  },
+  desktopSwitcherWrap: {
+    position: 'absolute',
+    top: 16,
+    left: 20,
+    zIndex: 30,
+  },
+  switcherBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    shadowColor: '#141821',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    elevation: 4,
+  },
+  switcherBadge: {
+    width: 22,
+    height: 22,
+    borderRadius: 7,
+    backgroundColor: '#0D4A3E',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  switcherTitle: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#141821',
+  },
+  countPill: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    backgroundColor: '#EFF5F3',
+  },
+  countText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#0D4A3E',
+  },
+  nativeBarSafe: {
+    backgroundColor: '#F4F6F5',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E7EB',
+  },
+  nativeBar: {
+    flexDirection: 'row',
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+  },
+  nativeTab: {
+    flex: 1,
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  nativeTabActive: {
+    backgroundColor: '#0D4A3E',
+  },
+  nativeTabText: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: '#4B5563',
+  },
+  nativeTabTextActive: {
+    color: '#FFFFFF',
+  },
+  menuBackdrop: {
+    flex: 1,
+    paddingTop: 58,
+    paddingLeft: 20,
+    backgroundColor: 'rgba(0,0,0,0.08)',
+  },
+  menuCard: {
+    width: 268,
+    borderRadius: 18,
+    backgroundColor: '#FFFFFF',
+    padding: 8,
+    shadowColor: '#141821',
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.16,
+    shadowRadius: 28,
+    elevation: 12,
+  },
+  menuHeading: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+    color: '#6B7280',
+  },
+  menuItem: {
+    paddingHorizontal: 10,
+    paddingVertical: 9,
+    borderRadius: 12,
+  },
+  menuItemActive: {
+    backgroundColor: '#0D4A3E',
+  },
+  menuTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#141821',
+  },
+  menuTitleActive: {
+    color: '#FFFFFF',
+  },
+  menuSub: {
+    fontSize: 10.5,
+    color: '#6B7280',
+    marginTop: 2,
+  },
+  menuSubActive: {
+    color: 'rgba(255,255,255,0.78)',
+  },
+});

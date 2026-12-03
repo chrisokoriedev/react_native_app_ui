@@ -1,3 +1,4 @@
+import { ScrollView, StyleSheet } from 'react-native';
 import { Chip } from '@core/presentation/ui-kit';
 import {
   PROPERTY_CATEGORIES,
@@ -7,29 +8,35 @@ import {
 interface CategoryPillsProps {
   selected: PropertyCategory | 'All';
   onSelect: (category: PropertyCategory | 'All') => void;
-  layoutScope?: string;
 }
 
-export function CategoryPills({
-  selected,
-  onSelect,
-  layoutScope = 'discover',
-}: CategoryPillsProps) {
+export function CategoryPills({ selected, onSelect }: CategoryPillsProps) {
   return (
-    <div className="flex items-center gap-2 px-5 overflow-x-auto no-scrollbar">
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.row}
+    >
       {PROPERTY_CATEGORIES.map((category) => {
         const isActive = selected === category;
         return (
           <Chip
             key={category}
             active={isActive}
-            layoutId={`category-pill-${layoutScope}`}
-            onClick={() => onSelect(isActive ? 'All' : category)}
+            onPress={() => onSelect(isActive ? 'All' : category)}
           >
             {category}
           </Chip>
         );
       })}
-    </div>
+    </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  row: {
+    paddingHorizontal: 20,
+    gap: 8,
+    alignItems: 'center',
+  },
+});
