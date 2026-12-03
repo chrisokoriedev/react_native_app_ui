@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { MapPin, Star } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { MapPin, Star } from 'lucide-react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Svg, { Path, Rect, Text as SvgText } from 'react-native-svg';
+import { resolveImageAsset } from '@core/assets/imageAssets';
 import { Chip } from '@core/presentation/ui-kit';
-import { useDragScroll } from '@core/presentation/hooks/useDragScroll';
 import type { NeighborhoodGuide } from '../../domain/entities/NeighborhoodGuide';
 import type { Property } from '../../domain/entities/Property';
 import {
@@ -17,11 +18,9 @@ interface ExploreScreenProps {
   guides: readonly NeighborhoodGuide[];
   selectedCity: NigerianCity;
   searchQuery: string;
-  verifiedOnly: boolean;
   hasActiveFilters: boolean;
   onSelectCity: (city: NigerianCity) => void;
   onSearchChange: (q: string) => void;
-  onToggleVerifiedOnly: () => void;
   onOpenFilter: () => void;
   onSelectProperty: (id: string) => void;
 }
@@ -37,8 +36,9 @@ export function ExploreScreen({
   onOpenFilter,
   onSelectProperty,
 }: ExploreScreenProps) {
-  const [pinnedId, setPinnedId] = useState<string>(properties[0]?.id ?? 'parkview-terraces');
-  const guidesDrag = useDragScroll();
+  const [pinnedId, setPinnedId] = useState<string>(
+    properties[0]?.id ?? 'parkview-terraces',
+  );
 
   const cityFiltered = properties.filter((p) => {
     if (selectedCity !== 'All' && p.cityKey !== selectedCity) return false;
@@ -56,12 +56,10 @@ export function ExploreScreen({
     selectedCity === 'All' ? guides : guides.filter((g) => g.city === selectedCity);
 
   return (
-    <div className="pb-4 space-y-4">
-      <div className="px-5 pt-1">
-        <h2 className="text-[20px] font-bold text-[#111827] tracking-tight">
-          Explore
-        </h2>
-      </div>
+    <View style={styles.container}>
+      <View style={styles.titleBox}>
+        <Text style={styles.heading}>Explore</Text>
+      </View>
 
       <SearchBar
         value={searchQuery}
@@ -70,52 +68,61 @@ export function ExploreScreen({
         hasActiveFilters={hasActiveFilters}
       />
 
-      {/* Clean City Tabs */}
-      <div className="flex items-center gap-2 px-5 overflow-x-auto no-scrollbar">
-        {NIGERIAN_CITIES.map((city) => {
-          const active = selectedCity === city;
-          return (
-            <Chip
-              key={city}
-              active={active}
-              layoutId="explore-city-chip"
-              onClick={() => onSelectCity(city)}
-            >
-              {city === 'All' ? 'All Cities' : city}
-            </Chip>
-          );
-        })}
-      </div>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.cityRow}
+      >
+        {NIGERIAN_CITIES.map((city) => (
+          <Chip
+            key={city}
+            active={selectedCity === city}
+            onPress={() => onSelectCity(city)}
+          >
+            {city === 'All' ? 'All Cities' : city}
+          </Chip>
+        ))}
+      </ScrollView>
 
-      {/* Map with Naira Pins */}
-      <div className="px-5">
-        <div className="relative h-[206px] rounded-[24px] overflow-hidden border border-[#E5E9E7] bg-[#F2F4F1]">
-          <svg viewBox="0 0 340 210" className="w-full h-full">
-            <rect width="340" height="210" fill="#F4F3EE" />
-            <path d="M 0 135 Q 115 118 215 148 T 340 124 L 340 210 L 0 210 Z" fill="#C9E3E8" />
-            <path d="M 0 22 Q 65 8 98 55 L 0 78 Z" fill="#DDECD8" />
-            <path d="M 235 0 Q 295 25 340 15 L 340 80 L 252 65 Z" fill="#DDECD8" />
-            <path d="M 0 68 L 340 84" stroke="#FFFFFF" strokeWidth="4" />
-            <path d="M 0 112 L 340 98" stroke="#FFFFFF" strokeWidth="2.5" />
-            <path d="M 88 0 L 114 165" stroke="#FFFFFF" strokeWidth="3.5" />
-            <path d="M 215 0 L 194 165" stroke="#FFFFFF" strokeWidth="3.5" />
-            <path d="M 18 118 Q 150 62 325 42" fill="none" stroke="#F6D88C" strokeWidth="4.5" />
-            <text x="28" y="60" fontSize="8" fontWeight="600" fill="#788280">
+      <View style={styles.mapPad}>
+        <View style={styles.mapCard}>
+          <Svg viewBox="0 0 340 210" width="100%" height="100%">
+            <Rect width="340" height="210" fill="#F4F3EE" />
+            <Path
+              d="M 0 135 Q 115 118 215 148 T 340 124 L 340 210 L 0 210 Z"
+              fill="#C9E3E8"
+            />
+            <Path d="M 0 22 Q 65 8 98 55 L 0 78 Z" fill="#DDECD8" />
+            <Path
+              d="M 235 0 Q 295 25 340 15 L 340 80 L 252 65 Z"
+              fill="#DDECD8"
+            />
+            <Path d="M 0 68 L 340 84" stroke="#FFFFFF" strokeWidth="4" />
+            <Path d="M 0 112 L 340 98" stroke="#FFFFFF" strokeWidth="2.5" />
+            <Path d="M 88 0 L 114 165" stroke="#FFFFFF" strokeWidth="3.5" />
+            <Path d="M 215 0 L 194 165" stroke="#FFFFFF" strokeWidth="3.5" />
+            <Path
+              d="M 18 118 Q 150 62 325 42"
+              fill="none"
+              stroke="#F6D88C"
+              strokeWidth="4.5"
+            />
+            <SvgText x="28" y="60" fontSize="8" fontWeight="600" fill="#788280">
               Ikoyi
-            </text>
-            <text x="150" y="96" fontSize="8" fontWeight="600" fill="#788280">
+            </SvgText>
+            <SvgText x="150" y="96" fontSize="8" fontWeight="600" fill="#788280">
               Admiralty Way
-            </text>
-          </svg>
+            </SvgText>
+          </Svg>
 
           {cityFiltered.slice(0, 5).map((prop, index) => {
             const active = pinnedProperty?.id === prop.id;
             const coords = [
-              { x: 24, y: 26 },
-              { x: 64, y: 36 },
-              { x: 42, y: 54 },
-              { x: 76, y: 20 },
-              { x: 18, y: 58 },
+              { x: 20, y: 20 },
+              { x: 58, y: 30 },
+              { x: 38, y: 50 },
+              { x: 70, y: 16 },
+              { x: 14, y: 52 },
             ][index % 5];
 
             const compactPrice =
@@ -124,129 +131,325 @@ export function ExploreScreen({
                 : `₦${Math.round(prop.price / 1000)}k`;
 
             return (
-              <motion.button
+              <Pressable
                 key={prop.id}
-                type="button"
-                whileTap={{ scale: 0.92 }}
-                onClick={() => setPinnedId(prop.id)}
-                style={{ left: `${coords.x}%`, top: `${coords.y}%` }}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full text-[10.5px] font-bold shadow-md transition-all ${
-                  active
-                    ? 'bg-[#0D4A3E] text-white scale-110 z-20 ring-2 ring-white'
-                    : 'bg-white text-[#111827] hover:bg-gray-50 z-10'
-                }`}
+                onPress={() => setPinnedId(prop.id)}
+                style={[
+                  styles.pin,
+                  { left: `${coords.x}%`, top: `${coords.y}%` },
+                  active ? styles.pinActive : styles.pinIdle,
+                ]}
               >
-                {compactPrice}
-              </motion.button>
+                <Text
+                  style={[styles.pinText, active ? styles.pinTextActive : styles.pinTextIdle]}
+                >
+                  {compactPrice}
+                </Text>
+              </Pressable>
             );
           })}
 
-          {pinnedProperty && (
-            <motion.div
-              key={pinnedProperty.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              onClick={() => onSelectProperty(pinnedProperty.id)}
-              className="absolute bottom-2.5 left-2.5 right-2.5 p-2 rounded-2xl bg-white/95 backdrop-blur-md shadow-lg border border-white flex items-center gap-2.5 cursor-pointer"
+          {pinnedProperty ? (
+            <Pressable
+              onPress={() => onSelectProperty(pinnedProperty.id)}
+              style={styles.pinnedCard}
             >
-              <img
-                src={pinnedProperty.heroImage}
-                alt={pinnedProperty.title}
-                className="w-12 h-12 rounded-xl object-cover shrink-0"
+              <Image
+                source={resolveImageAsset(pinnedProperty.heroImage)}
+                style={styles.pinnedImg}
+                resizeMode="cover"
               />
-              <div className="flex-1 min-w-0">
-                <h4 className="text-[12px] font-bold text-[#111827] truncate">
+              <View style={styles.pinnedInfo}>
+                <Text style={styles.pinnedTitle} numberOfLines={1}>
                   {pinnedProperty.title}
-                </h4>
-                <p className="text-[10.5px] text-[#6B7280] truncate">
+                </Text>
+                <Text style={styles.pinnedLoc} numberOfLines={1}>
                   {pinnedProperty.cityState}
-                </p>
-              </div>
-              <div className="text-right shrink-0">
-                <span className="block text-[11.5px] font-bold text-[#0D4A3E]">
+                </Text>
+              </View>
+              <View style={styles.pinnedRight}>
+                <Text style={styles.pinnedPrice}>
                   {formatNaira(pinnedProperty.price, pinnedProperty.pricePeriod)}
-                </span>
-                <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#111827]">
-                  <Star className="w-2.5 h-2.5 fill-[#FACC15] text-[#FACC15]" />
-                  {pinnedProperty.rating.toFixed(1)}
-                </span>
-              </div>
-            </motion.div>
-          )}
-        </div>
-      </div>
+                </Text>
+                <View style={styles.ratingRow}>
+                  <Star size={10} color="#FACC15" fill="#FACC15" />
+                  <Text style={styles.ratingNum}>
+                    {pinnedProperty.rating.toFixed(1)}
+                  </Text>
+                </View>
+              </View>
+            </Pressable>
+          ) : null}
+        </View>
+      </View>
 
-      {/* Photo-first Neighborhoods */}
-      <div>
-        <div className="px-5 mb-2.5">
-          <h3 className="text-[14.5px] font-bold text-[#111827]">
-            Popular Neighborhoods
-          </h3>
-        </div>
-
-        <div
-          ref={guidesDrag.ref}
-          {...guidesDrag.handlers}
-          className={`flex gap-3 overflow-x-auto no-scrollbar px-5 pb-1 ${
-            guidesDrag.isDragging ? 'cursor-grabbing' : 'cursor-grab'
-          }`}
+      <View>
+        <Text style={styles.sectionHeading}>Popular Neighborhoods</Text>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.guidesRow}
         >
           {visibleGuides.map((guide) => (
-            <div
+            <Pressable
               key={guide.id}
-              onClick={() => onSelectCity(guide.city)}
-              className="relative w-[176px] h-[112px] shrink-0 rounded-[20px] overflow-hidden cursor-pointer shadow-sm"
+              onPress={() => onSelectCity(guide.city)}
+              style={styles.guideCard}
             >
-              <img
-                src={guide.imageUrl}
-                alt={guide.name}
-                draggable={false}
-                className="w-full h-full object-cover"
+              <Image
+                source={resolveImageAsset(guide.imageUrl)}
+                style={styles.guideImg}
+                resizeMode="cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <div className="absolute bottom-2.5 left-3 right-3 text-white">
-                <h4 className="text-[12.5px] font-bold truncate">{guide.name}</h4>
-                <p className="text-[10px] text-white/85 truncate">
+              <View style={styles.guideScrim} />
+              <View style={styles.guideTextBox}>
+                <Text style={styles.guideName} numberOfLines={1}>
+                  {guide.name}
+                </Text>
+                <Text style={styles.guideRent} numberOfLines={1}>
                   Avg {formatNaira(guide.avgMonthlyRent, 'Month')}
-                </p>
-              </div>
-            </div>
+                </Text>
+              </View>
+            </Pressable>
           ))}
-        </div>
-      </div>
+        </ScrollView>
+      </View>
 
-      {/* Listings Feed */}
-      <div className="px-5 space-y-2.5">
-        <h3 className="text-[14.5px] font-bold text-[#111827]">
+      <View style={styles.feedWrap}>
+        <Text style={styles.feedHeading}>
           Available Homes ({cityFiltered.length})
-        </h3>
+        </Text>
         {cityFiltered.map((property) => (
-          <motion.div
+          <Pressable
             key={property.id}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => onSelectProperty(property.id)}
-            className="flex items-center gap-3 p-2.5 rounded-2xl bg-white border border-[#EEF1F0] shadow-[0_3px_12px_rgba(0,0,0,0.03)] cursor-pointer"
+            onPress={() => onSelectProperty(property.id)}
+            style={styles.feedCard}
           >
-            <img
-              src={property.heroImage}
-              alt={property.title}
-              className="w-15 h-15 rounded-xl object-cover shrink-0"
+            <Image
+              source={resolveImageAsset(property.heroImage)}
+              style={styles.feedImg}
+              resizeMode="cover"
             />
-            <div className="flex-1 min-w-0">
-              <h4 className="text-[13px] font-bold text-[#111827] truncate">
+            <View style={styles.feedMeta}>
+              <Text style={styles.feedTitle} numberOfLines={1}>
                 {property.title}
-              </h4>
-              <div className="flex items-center gap-1 text-[11px] text-[#6B7280] mt-0.5">
-                <MapPin className="w-3 h-3 shrink-0" />
-                <span className="truncate">{property.cityState}</span>
-              </div>
-              <span className="block text-[11.5px] font-bold text-[#0D4A3E] mt-1">
+              </Text>
+              <View style={styles.feedLocRow}>
+                <MapPin size={12} color="#6B7280" />
+                <Text style={styles.feedLoc} numberOfLines={1}>
+                  {property.cityState}
+                </Text>
+              </View>
+              <Text style={styles.feedPrice}>
                 {formatNaira(property.price, property.pricePeriod)}
-              </span>
-            </div>
-          </motion.div>
+              </Text>
+            </View>
+          </Pressable>
         ))}
-      </div>
-    </div>
+      </View>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    gap: 16,
+    paddingBottom: 16,
+  },
+  titleBox: {
+    paddingHorizontal: 20,
+    paddingTop: 4,
+  },
+  heading: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  cityRow: {
+    paddingHorizontal: 20,
+    gap: 8,
+  },
+  mapPad: {
+    paddingHorizontal: 20,
+  },
+  mapCard: {
+    height: 206,
+    borderRadius: 24,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#E5E9E7',
+    backgroundColor: '#F2F4F1',
+    position: 'relative',
+  },
+  pin: {
+    position: 'absolute',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 99,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.16,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  pinActive: {
+    backgroundColor: '#0D4A3E',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    zIndex: 20,
+  },
+  pinIdle: {
+    backgroundColor: '#FFFFFF',
+    zIndex: 10,
+  },
+  pinText: {
+    fontSize: 10.5,
+    fontWeight: '700',
+  },
+  pinTextActive: { color: '#FFFFFF' },
+  pinTextIdle: { color: '#111827' },
+  pinnedCard: {
+    position: 'absolute',
+    bottom: 10,
+    left: 10,
+    right: 10,
+    padding: 8,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.96)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  pinnedImg: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+  },
+  pinnedInfo: {
+    flex: 1,
+    minWidth: 0,
+  },
+  pinnedTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  pinnedLoc: {
+    fontSize: 10.5,
+    color: '#6B7280',
+  },
+  pinnedRight: {
+    alignItems: 'flex-end',
+  },
+  pinnedPrice: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#0D4A3E',
+  },
+  ratingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    marginTop: 2,
+  },
+  ratingNum: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  sectionHeading: {
+    fontSize: 14.5,
+    fontWeight: '700',
+    color: '#111827',
+    paddingHorizontal: 20,
+    marginBottom: 10,
+  },
+  guidesRow: {
+    paddingHorizontal: 20,
+    gap: 12,
+  },
+  guideCard: {
+    width: 176,
+    height: 112,
+    borderRadius: 20,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  guideImg: {
+    width: '100%',
+    height: '100%',
+  },
+  guideScrim: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.34)',
+  },
+  guideTextBox: {
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    bottom: 10,
+  },
+  guideName: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  guideRent: {
+    fontSize: 10,
+    color: 'rgba(255,255,255,0.88)',
+    marginTop: 1,
+  },
+  feedWrap: {
+    paddingHorizontal: 20,
+    gap: 10,
+  },
+  feedHeading: {
+    fontSize: 14.5,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  feedCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 10,
+    borderRadius: 16,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#EEF1F0',
+  },
+  feedImg: {
+    width: 60,
+    height: 60,
+    borderRadius: 12,
+  },
+  feedMeta: {
+    flex: 1,
+    minWidth: 0,
+  },
+  feedTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  feedLocRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 2,
+  },
+  feedLoc: {
+    fontSize: 11,
+    color: '#6B7280',
+  },
+  feedPrice: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#0D4A3E',
+    marginTop: 4,
+  },
+});

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -14,13 +14,13 @@ import {
   Send,
   ShieldCheck,
   Unlock,
-} from 'lucide-react';
-import { motion } from 'framer-motion';
+} from 'lucide-react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { PhoneFrame } from '@core/presentation/components/PhoneFrame';
 import { Avatar, BottomSheet, Button, Chip, Input } from '@core/presentation/ui-kit';
+import { useWalletApp, type WalletTab } from '../application/useWalletApp';
 import { formatNairaWallet } from '../domain/entities/Wallet';
 import { NIGERIAN_BANKS } from '../infrastructure/walletService';
-import { useWalletApp, type WalletTab } from '../application/useWalletApp';
 
 export function WalletAppShell() {
   const {
@@ -50,11 +50,10 @@ export function WalletAppShell() {
 
   const handleCopyAccount = () => {
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+    setTimeout(() => setCopied(false), 1800);
   };
 
-  const handleTransferSubmit = (e: FormEvent) => {
-    e.preventDefault();
+  const handleTransferSubmit = () => {
     setTransferError(null);
     try {
       sendTransfer({
@@ -74,10 +73,10 @@ export function WalletAppShell() {
     try {
       fundPot(potId, 50000);
       setPotNotice(`Added ₦50,000 to ${name}`);
-      window.setTimeout(() => setPotNotice(null), 2200);
+      setTimeout(() => setPotNotice(null), 2200);
     } catch (err) {
       setPotNotice(err instanceof Error ? err.message : 'Unable to fund pot');
-      window.setTimeout(() => setPotNotice(null), 2200);
+      setTimeout(() => setPotNotice(null), 2200);
     }
   };
 
@@ -86,344 +85,309 @@ export function WalletAppShell() {
   );
 
   return (
-    <div className="relative w-full min-h-[100dvh] flex flex-col items-center justify-center sm:py-5">
+    <View style={styles.shell}>
       <PhoneFrame elevated size="app">
-        <div className="relative flex flex-col h-full bg-[#F8FAF9]">
-          {/* Header */}
-          <div className="flex items-center justify-between px-5 pt-4 pb-3 bg-white">
-            <div className="flex items-center gap-2.5">
+        <View style={styles.container}>
+          <View style={styles.header}>
+            <View style={styles.userRow}>
               <Avatar src="/images/avatar-user.jpg" alt={state.accountName} size="sm" />
-              <div>
-                <p className="text-[11px] text-[#6B7280] font-medium">Good afternoon</p>
-                <h1 className="text-[14.5px] font-bold text-[#111827] leading-tight">
-                  {state.accountName}
-                </h1>
-              </div>
-            </div>
+              <View>
+                <Text style={styles.greeting}>Good afternoon</Text>
+                <Text style={styles.userName}>{state.accountName}</Text>
+              </View>
+            </View>
 
-            <button
-              type="button"
-              onClick={handleCopyAccount}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#EFF5F3] text-[11px] font-semibold text-[#0D4A3E]"
-            >
-              <span>{copied ? 'Copied!' : state.accountNumber}</span>
-              <Copy className="w-3 h-3" />
-            </button>
-          </div>
+            <Pressable onPress={handleCopyAccount} style={styles.acctPill}>
+              <Text style={styles.acctText}>
+                {copied ? 'Copied!' : state.accountNumber}
+              </Text>
+              <Copy size={12} color="#0D4A3E" />
+            </Pressable>
+          </View>
 
-          <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-5 pt-3 pb-4 space-y-4">
-            {activeTab === 'wallet' && (
-              <>
-                {/* Balance Card */}
-                <div className="p-5 rounded-[24px] bg-[#0D4A3E] text-white shadow-[0_14px_30px_rgba(13,74,62,0.22)]">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11.5px] text-white/75 font-medium">
+          <ScrollView
+            style={styles.flexOne}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.scrollContent}
+          >
+            {activeTab === 'wallet' ? (
+              <View style={styles.sectionGap}>
+                <View style={styles.balanceCard}>
+                  <View style={styles.balanceTop}>
+                    <Text style={styles.balanceSub}>
                       Available Balance · {state.bankName}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setHideBalance((prev) => !prev)}
-                      aria-label="Toggle balance visibility"
-                      className="p-1 rounded-full hover:bg-white/10"
-                    >
+                    </Text>
+                    <Pressable onPress={() => setHideBalance((prev) => !prev)}>
                       {hideBalance ? (
-                        <Eye className="w-4 h-4 text-white/80" />
+                        <Eye size={16} color="rgba(255,255,255,0.85)" />
                       ) : (
-                        <EyeOff className="w-4 h-4 text-white/80" />
+                        <EyeOff size={16} color="rgba(255,255,255,0.85)" />
                       )}
-                    </button>
-                  </div>
+                    </Pressable>
+                  </View>
 
-                  <div className="text-[28px] font-bold tracking-tight mt-1.5">
+                  <Text style={styles.balanceValue}>
                     {hideBalance ? '₦ •••••••' : formatNairaWallet(state.balance)}
-                  </div>
+                  </Text>
 
-                  <div className="grid grid-cols-2 gap-2.5 mt-5">
-                    <button
-                      type="button"
-                      onClick={() => setSendOpen(true)}
-                      className="h-10 rounded-xl bg-white text-[#0D4A3E] text-[12.5px] font-bold flex items-center justify-center gap-1.5 hover:bg-white/95 transition-colors"
+                  <View style={styles.balanceBtns}>
+                    <Pressable
+                      onPress={() => setSendOpen(true)}
+                      style={styles.sendMoneyBtn}
                     >
-                      <Send className="w-3.5 h-3.5" />
-                      Send Money
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => quickTopUp(100000)}
-                      className="h-10 rounded-xl bg-white/15 text-white text-[12.5px] font-semibold flex items-center justify-center gap-1.5 hover:bg-white/20 transition-colors"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      Add ₦100k
-                    </button>
-                  </div>
-                </div>
+                      <Send size={14} color="#0D4A3E" />
+                      <Text style={styles.sendMoneyText}>Send Money</Text>
+                    </Pressable>
 
-                {/* Virtual Card Quick Strip */}
-                <div className="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-[#EAEFED]">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#F4F6F5] text-[#0D4A3E] flex items-center justify-center">
-                      <CreditCard className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h3 className="text-[13px] font-bold text-[#111827]">
+                    <Pressable
+                      onPress={() => quickTopUp(100000)}
+                      style={styles.topUpBtn}
+                    >
+                      <Plus size={14} color="#FFFFFF" />
+                      <Text style={styles.topUpText}>Add ₦100k</Text>
+                    </Pressable>
+                  </View>
+                </View>
+
+                <View style={styles.cardStrip}>
+                  <View style={styles.cardLeft}>
+                    <View style={styles.cardIcon}>
+                      <CreditCard size={18} color="#0D4A3E" />
+                    </View>
+                    <View>
+                      <Text style={styles.cardTitle}>
                         Kolo Virtual Card · •• 4829
-                      </h3>
-                      <p className="text-[11px] text-[#6B7280]">
-                        {state.cardFrozen ? 'Card temporarily frozen' : 'Active for online & rent pay'}
-                      </p>
-                    </div>
-                  </div>
+                      </Text>
+                      <Text style={styles.cardSub}>
+                        {state.cardFrozen
+                          ? 'Card temporarily frozen'
+                          : 'Active for online & rent pay'}
+                      </Text>
+                    </View>
+                  </View>
 
-                  <button
-                    type="button"
-                    onClick={toggleFreezeCard}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold ${
-                      state.cardFrozen
-                        ? 'bg-red-50 text-[#DC2626]'
-                        : 'bg-[#F4F6F5] text-[#111827]'
-                    }`}
+                  <Pressable
+                    onPress={toggleFreezeCard}
+                    style={[
+                      styles.freezeBtn,
+                      state.cardFrozen ? styles.freezeBtnOn : styles.freezeBtnOff,
+                    ]}
                   >
                     {state.cardFrozen ? (
-                      <>
-                        <Unlock className="w-3 h-3" />
-                        Unfreeze
-                      </>
+                      <Unlock size={12} color="#DC2626" />
                     ) : (
-                      <>
-                        <Lock className="w-3 h-3" />
-                        Freeze
-                      </>
+                      <Lock size={12} color="#111827" />
                     )}
-                  </button>
-                </div>
-
-                {/* Rent & Goal Pots Preview */}
-                <div>
-                  <div className="flex items-center justify-between mb-2.5">
-                    <h2 className="text-[14.5px] font-bold text-[#111827]">Kolo Pots</h2>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('pots')}
-                      className="text-[11.5px] font-semibold text-[#0D4A3E]"
+                    <Text
+                      style={[
+                        styles.freezeText,
+                        state.cardFrozen && { color: '#DC2626' },
+                      ]}
                     >
-                      Manage
-                    </button>
-                  </div>
+                      {state.cardFrozen ? 'Unfreeze' : 'Freeze'}
+                    </Text>
+                  </Pressable>
+                </View>
 
-                  <div className="space-y-2.5">
+                <View>
+                  <View style={styles.sectionHeader}>
+                    <Text style={styles.sectionTitle}>Kolo Pots</Text>
+                    <Pressable onPress={() => setActiveTab('pots')}>
+                      <Text style={styles.manageLink}>Manage</Text>
+                    </Pressable>
+                  </View>
+
+                  <View style={styles.potsStack}>
                     {state.pots.slice(0, 2).map((pot) => {
                       const pct = Math.min(
                         100,
                         Math.round((pot.savedAmount / pot.targetAmount) * 100),
                       );
                       return (
-                        <div
-                          key={pot.id}
-                          className="p-3.5 rounded-2xl bg-white border border-[#EAEFED]"
-                        >
-                          <div className="flex items-center justify-between text-[12.5px]">
-                            <span className="font-bold text-[#111827]">{pot.name}</span>
-                            <span className="font-semibold text-[#0D4A3E]">
+                        <View key={pot.id} style={styles.potCard}>
+                          <View style={styles.potTop}>
+                            <Text style={styles.potName}>{pot.name}</Text>
+                            <Text style={styles.potPct}>
                               {pct}% · {pot.apyPercent}% APY
-                            </span>
-                          </div>
-                          <div className="h-2 rounded-full bg-[#EEF2F0] mt-2 overflow-hidden">
-                            <div
-                              style={{ width: `${pct}%` }}
-                              className="h-full rounded-full bg-[#0D4A3E]"
-                            />
-                          </div>
-                          <div className="flex items-center justify-between mt-2 text-[11px] text-[#6B7280]">
-                            <span>{formatNairaWallet(pot.savedAmount)} saved</span>
-                            <span>Goal {formatNairaWallet(pot.targetAmount)}</span>
-                          </div>
-                        </div>
+                            </Text>
+                          </View>
+                          <View style={styles.barBg}>
+                            <View style={[styles.barFill, { width: `${pct}%` }]} />
+                          </View>
+                          <View style={styles.potFoot}>
+                            <Text style={styles.potMeta}>
+                              {formatNairaWallet(pot.savedAmount)} saved
+                            </Text>
+                            <Text style={styles.potMeta}>
+                              Goal {formatNairaWallet(pot.targetAmount)}
+                            </Text>
+                          </View>
+                        </View>
                       );
                     })}
-                  </div>
-                </div>
+                  </View>
+                </View>
 
-                {/* Recent Activity */}
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <h2 className="text-[14.5px] font-bold text-[#111827]">
-                      Recent Activity
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('activity')}
-                      className="text-[11.5px] font-semibold text-[#0D4A3E]"
-                    >
-                      See all
-                    </button>
-                  </div>
+                <View>
+                  <View style={styles.sectionHeader}>
+                    <Text style={styles.sectionTitle}>Recent Activity</Text>
+                    <Pressable onPress={() => setActiveTab('activity')}>
+                      <Text style={styles.manageLink}>See all</Text>
+                    </Pressable>
+                  </View>
 
-                  <div className="bg-white rounded-2xl border border-[#EAEFED] divide-y divide-gray-100">
-                    {state.transactions.slice(0, 3).map((tx) => (
-                      <button
+                  <View style={styles.txList}>
+                    {state.transactions.slice(0, 3).map((tx, idx) => (
+                      <Pressable
                         key={tx.id}
-                        type="button"
-                        onClick={() => setSelectedTx(tx)}
-                        className="w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-[#FAFBFB] transition-colors"
+                        onPress={() => setSelectedTx(tx)}
+                        style={[styles.txRow, idx > 0 && styles.txBorder]}
                       >
-                        <div
-                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                        <View
+                          style={[
+                            styles.txIcon,
                             tx.type === 'credit'
-                              ? 'bg-[#EFF5F3] text-[#0D4A3E]'
-                              : 'bg-[#F4F6F5] text-[#374151]'
-                          }`}
+                              ? styles.txIconCredit
+                              : styles.txIconDebit,
+                          ]}
                         >
                           {tx.type === 'credit' ? (
-                            <ArrowDownLeft className="w-4 h-4" />
+                            <ArrowDownLeft size={16} color="#0D4A3E" />
                           ) : (
-                            <ArrowUpRight className="w-4 h-4" />
+                            <ArrowUpRight size={16} color="#374151" />
                           )}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h4 className="text-[12.5px] font-semibold text-[#111827] truncate">
+                        </View>
+                        <View style={styles.txBody}>
+                          <Text style={styles.txTitle} numberOfLines={1}>
                             {tx.title}
-                          </h4>
-                          <p className="text-[10.5px] text-[#6B7280] truncate">
-                            {tx.timestamp}
-                          </p>
-                        </div>
-                        <span
-                          className={`text-[12.5px] font-bold shrink-0 ${
-                            tx.type === 'credit' ? 'text-[#0D4A3E]' : 'text-[#111827]'
-                          }`}
+                          </Text>
+                          <Text style={styles.txTime}>{tx.timestamp}</Text>
+                        </View>
+                        <Text
+                          style={[
+                            styles.txAmount,
+                            tx.type === 'credit' && styles.txAmountCredit,
+                          ]}
                         >
                           {tx.type === 'credit' ? '+' : '-'}
                           {formatNairaWallet(tx.amount)}
-                        </span>
-                      </button>
+                        </Text>
+                      </Pressable>
                     ))}
-                  </div>
-                </div>
-              </>
-            )}
+                  </View>
+                </View>
+              </View>
+            ) : null}
 
-            {activeTab === 'pots' && (
-              <div className="space-y-3">
-                <h2 className="text-[19px] font-bold text-[#111827]">
-                  Goal Savings Pots
-                </h2>
-                {potNotice && (
-                  <div className="px-3 py-2 rounded-xl bg-[#0D4A3E] text-white text-[11.5px] font-medium">
-                    {potNotice}
-                  </div>
-                )}
+            {activeTab === 'pots' ? (
+              <View style={styles.sectionGap}>
+                <Text style={styles.pageTitle}>Goal Savings Pots</Text>
+                {potNotice ? (
+                  <View style={styles.noticeBox}>
+                    <Text style={styles.noticeText}>{potNotice}</Text>
+                  </View>
+                ) : null}
                 {state.pots.map((pot) => {
                   const pct = Math.min(
                     100,
                     Math.round((pot.savedAmount / pot.targetAmount) * 100),
                   );
                   return (
-                    <div
-                      key={pot.id}
-                      className="p-4 rounded-2xl bg-white border border-[#EAEFED] space-y-2.5"
-                    >
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <h3 className="text-[14px] font-bold text-[#111827]">
-                            {pot.name}
-                          </h3>
-                          <p className="text-[11px] text-[#6B7280]">
+                    <View key={pot.id} style={styles.potCard}>
+                      <View style={styles.potTop}>
+                        <View>
+                          <Text style={styles.potName}>{pot.name}</Text>
+                          <Text style={styles.potMeta}>
                             {pot.dueDateLabel} · {pot.apyPercent}% p.a.
-                          </p>
-                        </div>
-                        <span className="text-[12px] font-bold text-[#0D4A3E]">
-                          {pct}%
-                        </span>
-                      </div>
+                          </Text>
+                        </View>
+                        <Text style={styles.potPct}>{pct}%</Text>
+                      </View>
 
-                      <div className="h-2 rounded-full bg-[#EEF2F0] overflow-hidden">
-                        <div
-                          style={{ width: `${pct}%` }}
-                          className="h-full rounded-full bg-[#0D4A3E]"
-                        />
-                      </div>
+                      <View style={styles.barBg}>
+                        <View style={[styles.barFill, { width: `${pct}%` }]} />
+                      </View>
 
-                      <div className="flex items-center justify-between pt-1">
-                        <span className="text-[12px] font-semibold text-[#111827]">
+                      <View style={styles.potActionRow}>
+                        <Text style={styles.potProgressText}>
                           {formatNairaWallet(pot.savedAmount)} /{' '}
                           {formatNairaWallet(pot.targetAmount)}
-                        </span>
+                        </Text>
                         <Button
                           size="sm"
                           variant="secondary"
-                          onClick={() => handlePotTopUp(pot.id, pot.name)}
+                          onPress={() => handlePotTopUp(pot.id, pot.name)}
                         >
                           + ₦50k
                         </Button>
-                      </div>
-                    </div>
+                      </View>
+                    </View>
                   );
                 })}
-              </div>
-            )}
+              </View>
+            ) : null}
 
-            {activeTab === 'activity' && (
-              <div className="space-y-3">
-                <h2 className="text-[19px] font-bold text-[#111827]">Activity</h2>
-                <div className="flex gap-2">
+            {activeTab === 'activity' ? (
+              <View style={styles.sectionGap}>
+                <Text style={styles.pageTitle}>Activity</Text>
+                <View style={styles.filterRow}>
                   {(['all', 'credit', 'debit'] as const).map((f) => (
                     <Chip
                       key={f}
                       active={txFilter === f}
-                      layoutId="wallet-tx-filter"
-                      onClick={() => setTxFilter(f)}
+                      onPress={() => setTxFilter(f)}
                     >
                       {f === 'all' ? 'All' : f === 'credit' ? 'Money In' : 'Money Out'}
                     </Chip>
                   ))}
-                </div>
+                </View>
 
-                <div className="bg-white rounded-2xl border border-[#EAEFED] divide-y divide-gray-100">
-                  {visibleTx.map((tx) => (
-                    <button
+                <View style={styles.txList}>
+                  {visibleTx.map((tx, idx) => (
+                    <Pressable
                       key={tx.id}
-                      type="button"
-                      onClick={() => setSelectedTx(tx)}
-                      className="w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-[#FAFBFB]"
+                      onPress={() => setSelectedTx(tx)}
+                      style={[styles.txRow, idx > 0 && styles.txBorder]}
                     >
-                      <div
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                      <View
+                        style={[
+                          styles.txIcon,
                           tx.type === 'credit'
-                            ? 'bg-[#EFF5F3] text-[#0D4A3E]'
-                            : 'bg-[#F4F6F5] text-[#374151]'
-                        }`}
+                            ? styles.txIconCredit
+                            : styles.txIconDebit,
+                        ]}
                       >
                         {tx.type === 'credit' ? (
-                          <ArrowDownLeft className="w-4 h-4" />
+                          <ArrowDownLeft size={16} color="#0D4A3E" />
                         ) : (
-                          <ArrowUpRight className="w-4 h-4" />
+                          <ArrowUpRight size={16} color="#374151" />
                         )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h4 className="text-[12.5px] font-semibold text-[#111827] truncate">
+                      </View>
+                      <View style={styles.txBody}>
+                        <Text style={styles.txTitle} numberOfLines={1}>
                           {tx.title}
-                        </h4>
-                        <p className="text-[10.5px] text-[#6B7280] truncate">
+                        </Text>
+                        <Text style={styles.txTime} numberOfLines={1}>
                           {tx.counterparty} · {tx.timestamp}
-                        </p>
-                      </div>
-                      <span
-                        className={`text-[12.5px] font-bold shrink-0 ${
-                          tx.type === 'credit' ? 'text-[#0D4A3E]' : 'text-[#111827]'
-                        }`}
+                        </Text>
+                      </View>
+                      <Text
+                        style={[
+                          styles.txAmount,
+                          tx.type === 'credit' && styles.txAmountCredit,
+                        ]}
                       >
                         {tx.type === 'credit' ? '+' : '-'}
                         {formatNairaWallet(tx.amount)}
-                      </span>
-                    </button>
+                      </Text>
+                    </Pressable>
                   ))}
-                </div>
-              </div>
-            )}
-          </div>
+                </View>
+              </View>
+            ) : null}
+          </ScrollView>
 
-          {/* Bottom Nav */}
-          <nav className="flex items-center justify-around px-4 py-2.5 bg-white border-t border-gray-100">
+          <View style={styles.bottomNav}>
             {(
               [
                 { id: 'wallet', label: 'Wallet', icon: Home },
@@ -434,126 +398,508 @@ export function WalletAppShell() {
               const Icon = item.icon;
               const active = activeTab === item.id;
               return (
-                <button
+                <Pressable
                   key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id as WalletTab)}
-                  className={`relative flex flex-col items-center gap-0.5 px-4 py-1 text-[11px] font-semibold transition-colors ${
-                    active ? 'text-[#0D4A3E]' : 'text-[#9CA3AF]'
-                  }`}
+                  onPress={() => setActiveTab(item.id as WalletTab)}
+                  style={styles.navBtn}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="wallet-nav-dot"
-                      className="w-1 h-1 rounded-full bg-[#0D4A3E] mb-0.5"
-                    />
-                  )}
-                  <Icon className="w-5 h-5" />
-                  <span>{item.label}</span>
-                </button>
+                  <Icon size={20} color={active ? '#0D4A3E' : '#9CA3AF'} />
+                  <Text style={[styles.navLabel, active && styles.navLabelActive]}>
+                    {item.label}
+                  </Text>
+                </Pressable>
               );
             })}
-          </nav>
+          </View>
 
-          {/* Send Naira Transfer BottomSheet */}
           <BottomSheet
             isOpen={sendOpen}
             onClose={() => setSendOpen(false)}
             title="Send Naira"
             subtitle="Zero-fee NIP instant transfer"
           >
-            <form onSubmit={handleTransferSubmit} className="space-y-3">
-              <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <View style={styles.sheetForm}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.bankRow}
+              >
                 {NIGERIAN_BANKS.map((bank) => (
                   <Chip
                     key={bank}
                     active={bankName === bank}
-                    onClick={() => setBankName(bank)}
+                    onPress={() => setBankName(bank)}
                   >
                     {bank}
                   </Chip>
                 ))}
-              </div>
+              </ScrollView>
 
               <Input
                 label="Account Number (NUBAN)"
+                keyboardType="number-pad"
                 value={accountNumber}
-                onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                onChangeText={(t) => setAccountNumber(t.replace(/\D/g, '').slice(0, 10))}
                 placeholder="0149283710"
               />
 
               <Input
                 label="Recipient Name"
                 value={recipientName}
-                onChange={(e) => setRecipientName(e.target.value)}
+                onChangeText={setRecipientName}
               />
 
               <Input
                 label="Amount (₦)"
-                type="number"
+                keyboardType="number-pad"
                 value={amountText}
-                onChange={(e) => setAmountText(e.target.value)}
+                onChangeText={setAmountText}
               />
 
-              <Input
-                label="Narration"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-              />
+              <Input label="Narration" value={note} onChangeText={setNote} />
 
-              {transferError && (
-                <p className="text-[11.5px] font-medium text-[#DC2626]">{transferError}</p>
-              )}
+              {transferError ? (
+                <Text style={styles.errorText}>{transferError}</Text>
+              ) : null}
 
-              <Button type="submit" fullWidth>
+              <Button fullWidth onPress={handleTransferSubmit}>
                 Send {amountText ? formatNairaWallet(Number(amountText) || 0) : '₦0'}
               </Button>
-            </form>
+            </View>
           </BottomSheet>
 
-          {/* Transaction Receipt BottomSheet */}
           <BottomSheet
             isOpen={selectedTx !== null}
             onClose={() => setSelectedTx(null)}
             title="Transaction Receipt"
             subtitle={selectedTx?.reference}
           >
-            {selectedTx && (
-              <div className="space-y-3">
-                <div className="text-center py-2">
-                  <div className="w-10 h-10 rounded-full bg-[#EFF5F3] text-[#0D4A3E] flex items-center justify-center mx-auto mb-2">
-                    <ShieldCheck className="w-5 h-5" />
-                  </div>
-                  <div className="text-[22px] font-bold text-[#111827]">
+            {selectedTx ? (
+              <View style={styles.sheetForm}>
+                <View style={styles.receiptHead}>
+                  <View style={styles.receiptBadge}>
+                    <ShieldCheck size={20} color="#0D4A3E" />
+                  </View>
+                  <Text style={styles.receiptAmount}>
                     {selectedTx.type === 'credit' ? '+' : '-'}
                     {formatNairaWallet(selectedTx.amount)}
-                  </div>
-                  <p className="text-[11.5px] text-[#6B7280] mt-0.5">{selectedTx.title}</p>
-                </div>
+                  </Text>
+                  <Text style={styles.receiptTitle}>{selectedTx.title}</Text>
+                </View>
 
-                <div className="divide-y divide-gray-100 rounded-2xl border border-gray-100 px-3.5 text-[12px]">
-                  <div className="py-2.5 flex justify-between">
-                    <span className="text-[#6B7280]">Counterparty</span>
-                    <span className="font-semibold text-[#111827]">{selectedTx.counterparty}</span>
-                  </div>
-                  <div className="py-2.5 flex justify-between">
-                    <span className="text-[#6B7280]">Channel</span>
-                    <span className="font-semibold text-[#111827]">{selectedTx.bankOrChannel}</span>
-                  </div>
-                  <div className="py-2.5 flex justify-between">
-                    <span className="text-[#6B7280]">Timestamp</span>
-                    <span className="font-semibold text-[#111827]">{selectedTx.timestamp}</span>
-                  </div>
-                </div>
+                <View style={styles.receiptCard}>
+                  <View style={styles.receiptRow}>
+                    <Text style={styles.receiptLabel}>Counterparty</Text>
+                    <Text style={styles.receiptVal}>{selectedTx.counterparty}</Text>
+                  </View>
+                  <View style={[styles.receiptRow, styles.txBorder]}>
+                    <Text style={styles.receiptLabel}>Channel</Text>
+                    <Text style={styles.receiptVal}>{selectedTx.bankOrChannel}</Text>
+                  </View>
+                  <View style={[styles.receiptRow, styles.txBorder]}>
+                    <Text style={styles.receiptLabel}>Timestamp</Text>
+                    <Text style={styles.receiptVal}>{selectedTx.timestamp}</Text>
+                  </View>
+                </View>
 
-                <Button fullWidth size="md" onClick={() => setSelectedTx(null)}>
+                <Button fullWidth size="md" onPress={() => setSelectedTx(null)}>
                   Close Receipt
                 </Button>
-              </div>
-            )}
+              </View>
+            ) : null}
           </BottomSheet>
-        </div>
+        </View>
       </PhoneFrame>
-    </div>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  shell: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  container: {
+    flex: 1,
+    backgroundColor: '#F8FAF9',
+  },
+  flexOne: {
+    flex: 1,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingTop: 14,
+    paddingBottom: 12,
+    backgroundColor: '#FFFFFF',
+  },
+  userRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  greeting: {
+    fontSize: 11,
+    color: '#6B7280',
+    fontWeight: '500',
+  },
+  userName: {
+    fontSize: 14.5,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  acctPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 99,
+    backgroundColor: '#EFF5F3',
+  },
+  acctText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#0D4A3E',
+  },
+  scrollContent: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 16,
+  },
+  sectionGap: {
+    gap: 14,
+  },
+  balanceCard: {
+    padding: 20,
+    borderRadius: 24,
+    backgroundColor: '#0D4A3E',
+  },
+  balanceTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  balanceSub: {
+    fontSize: 11.5,
+    color: 'rgba(255,255,255,0.78)',
+    fontWeight: '500',
+  },
+  balanceValue: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    marginTop: 6,
+  },
+  balanceBtns: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 18,
+  },
+  sendMoneyBtn: {
+    flex: 1,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  sendMoneyText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#0D4A3E',
+  },
+  topUpBtn: {
+    flex: 1,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  topUpText: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
+  cardStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 14,
+    borderRadius: 16,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#EAEFED',
+  },
+  cardLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+  },
+  cardIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: '#F4F6F5',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cardTitle: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  cardSub: {
+    fontSize: 10.5,
+    color: '#6B7280',
+  },
+  freezeBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
+  },
+  freezeBtnOn: {
+    backgroundColor: '#FEF2F2',
+  },
+  freezeBtnOff: {
+    backgroundColor: '#F4F6F5',
+  },
+  freezeText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  sectionTitle: {
+    fontSize: 14.5,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  manageLink: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: '#0D4A3E',
+  },
+  potsStack: {
+    gap: 10,
+  },
+  potCard: {
+    padding: 14,
+    borderRadius: 16,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#EAEFED',
+    gap: 8,
+  },
+  potTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  potName: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  potPct: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: '#0D4A3E',
+  },
+  barBg: {
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#EEF2F0',
+    overflow: 'hidden',
+  },
+  barFill: {
+    height: '100%',
+    borderRadius: 4,
+    backgroundColor: '#0D4A3E',
+  },
+  potFoot: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  potMeta: {
+    fontSize: 11,
+    color: '#6B7280',
+  },
+  potActionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 4,
+  },
+  potProgressText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  txList: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#EAEFED',
+  },
+  txRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  txBorder: {
+    borderTopWidth: 1,
+    borderTopColor: '#F3F4F6',
+  },
+  txIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  txIconCredit: {
+    backgroundColor: '#EFF5F3',
+  },
+  txIconDebit: {
+    backgroundColor: '#F4F6F5',
+  },
+  txBody: {
+    flex: 1,
+    minWidth: 0,
+  },
+  txTitle: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  txTime: {
+    fontSize: 10.5,
+    color: '#6B7280',
+    marginTop: 1,
+  },
+  txAmount: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  txAmountCredit: {
+    color: '#0D4A3E',
+  },
+  pageTitle: {
+    fontSize: 19,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  noticeBox: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 12,
+    backgroundColor: '#0D4A3E',
+  },
+  noticeText: {
+    fontSize: 11.5,
+    fontWeight: '500',
+    color: '#FFFFFF',
+  },
+  filterRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  bottomNav: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    paddingVertical: 10,
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1,
+    borderTopColor: '#F3F4F6',
+  },
+  navBtn: {
+    alignItems: 'center',
+    gap: 2,
+    paddingHorizontal: 16,
+  },
+  navLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#9CA3AF',
+  },
+  navLabelActive: {
+    color: '#0D4A3E',
+  },
+  sheetForm: {
+    gap: 12,
+  },
+  bankRow: {
+    gap: 8,
+    paddingBottom: 4,
+  },
+  errorText: {
+    fontSize: 11.5,
+    fontWeight: '500',
+    color: '#DC2626',
+  },
+  receiptHead: {
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  receiptBadge: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#EFF5F3',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  receiptAmount: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  receiptTitle: {
+    fontSize: 11.5,
+    color: '#6B7280',
+    marginTop: 2,
+  },
+  receiptCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#F3F4F6',
+    paddingHorizontal: 14,
+  },
+  receiptRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+  },
+  receiptLabel: {
+    fontSize: 12,
+    color: '#6B7280',
+  },
+  receiptVal: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#111827',
+  },
+});

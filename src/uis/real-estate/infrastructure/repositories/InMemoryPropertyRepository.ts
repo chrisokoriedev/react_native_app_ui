@@ -1,3 +1,4 @@
+import { safeStorage } from '@core/infrastructure/safeStorage';
 import type { BookingConfirmation, BookingRequest } from '../../domain/entities/BookingRequest';
 import type { AgentConversation, ChatMessage } from '../../domain/entities/Message';
 import type { NeighborhoodGuide } from '../../domain/entities/NeighborhoodGuide';
@@ -32,9 +33,8 @@ export class InMemoryPropertyRepository implements PropertyRepository {
   }
 
   private loadFavoriteIds(): Set<string> {
-    if (typeof window === 'undefined') return new Set();
     try {
-      const raw = window.localStorage.getItem(FAVORITES_STORAGE_KEY);
+      const raw = safeStorage.getItem(FAVORITES_STORAGE_KEY);
       if (!raw) return new Set();
       const parsed = JSON.parse(raw);
       return Array.isArray(parsed)
@@ -46,19 +46,13 @@ export class InMemoryPropertyRepository implements PropertyRepository {
   }
 
   private persistFavoriteIds(): void {
-    if (typeof window === 'undefined') return;
-    try {
-      const ids = this.properties.filter((p) => p.isFavorite).map((p) => p.id);
-      window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(ids));
-    } catch {
-      // Ignore storage errors
-    }
+    const ids = this.properties.filter((p) => p.isFavorite).map((p) => p.id);
+    safeStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(ids));
   }
 
   private loadBookings(): BookingConfirmation[] {
-    if (typeof window === 'undefined') return [];
     try {
-      const raw = window.localStorage.getItem(BOOKINGS_STORAGE_KEY);
+      const raw = safeStorage.getItem(BOOKINGS_STORAGE_KEY);
       if (!raw) return [];
       const parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? parsed : [];
@@ -68,18 +62,12 @@ export class InMemoryPropertyRepository implements PropertyRepository {
   }
 
   private persistBookings(): void {
-    if (typeof window === 'undefined') return;
-    try {
-      window.localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(this.bookings));
-    } catch {
-      // Ignore storage errors
-    }
+    safeStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(this.bookings));
   }
 
   private loadSession(): UserProfile | null {
-    if (typeof window === 'undefined') return null;
     try {
-      const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
+      const raw = safeStorage.getItem(SESSION_STORAGE_KEY);
       if (!raw) return null;
       return JSON.parse(raw) as UserProfile;
     } catch {
@@ -88,15 +76,10 @@ export class InMemoryPropertyRepository implements PropertyRepository {
   }
 
   private persistSession(session: UserProfile | null): void {
-    if (typeof window === 'undefined') return;
-    try {
-      if (session) {
-        window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
-      } else {
-        window.localStorage.removeItem(SESSION_STORAGE_KEY);
-      }
-    } catch {
-      // Ignore storage errors
+    if (session) {
+      safeStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+    } else {
+      safeStorage.removeItem(SESSION_STORAGE_KEY);
     }
   }
 

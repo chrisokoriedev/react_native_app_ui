@@ -1,6 +1,6 @@
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { sheetBackdrop } from '@core/presentation/animations/motionPresets';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react-native';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { resolveImageAsset } from '@core/assets/imageAssets';
 
 interface PhotoLightboxProps {
   photos: readonly string[];
@@ -13,90 +13,157 @@ export function PhotoLightbox({
   activeIndex,
   onChangeIndex,
 }: PhotoLightboxProps) {
-  const isOpen = activeIndex !== null && photos.length > 0;
-  const current = isOpen ? photos[activeIndex] : null;
+  if (activeIndex === null || photos.length === 0) return null;
+
+  const safeIndex = ((activeIndex % photos.length) + photos.length) % photos.length;
 
   return (
-    <AnimatePresence>
-      {isOpen && current && activeIndex !== null && (
-        <motion.div
-          variants={sheetBackdrop}
-          initial="hidden"
-          animate="visible"
-          exit="exit"
-          onClick={() => onChangeIndex(null)}
-          className="absolute inset-0 z-50 bg-[#0B0E14]/90 backdrop-blur-sm flex flex-col justify-between p-4"
-        >
-          <div className="flex items-center justify-between text-white">
-            <span className="text-xs font-semibold">
-              Photo {activeIndex + 1} of {photos.length}
-            </span>
-            <button
-              type="button"
-              onClick={() => onChangeIndex(null)}
-              aria-label="Close photo preview"
-              className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/25"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative flex items-center justify-center my-auto"
+    <Modal
+      visible
+      transparent
+      animationType="fade"
+      onRequestClose={() => onChangeIndex(null)}
+      statusBarTranslucent
+    >
+      <View style={styles.root}>
+        <View style={styles.header}>
+          <Text style={styles.counter}>
+            {safeIndex + 1} / {photos.length}
+          </Text>
+          <Pressable
+            onPress={() => onChangeIndex(null)}
+            accessibilityLabel="Close gallery"
+            style={styles.closeBtn}
           >
-            <motion.img
-              key={current}
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.94 }}
-              transition={{ duration: 0.2 }}
-              src={current}
-              alt={`Gallery ${activeIndex + 1}`}
-              className="w-full h-[320px] object-cover rounded-2xl shadow-2xl"
-            />
+            <X size={18} color="#FFFFFF" />
+          </Pressable>
+        </View>
 
-            {photos.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  aria-label="Previous photo"
-                  onClick={() =>
-                    onChangeIndex((activeIndex - 1 + photos.length) % photos.length)
-                  }
-                  className="absolute left-2 w-8 h-8 rounded-full bg-black/55 text-white flex items-center justify-center"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next photo"
-                  onClick={() => onChangeIndex((activeIndex + 1) % photos.length)}
-                  className="absolute right-2 w-8 h-8 rounded-full bg-black/55 text-white flex items-center justify-center"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </>
-            )}
-          </div>
+        <View style={styles.stage}>
+          <Image
+            source={resolveImageAsset(photos[safeIndex])}
+            style={styles.mainImg}
+            resizeMode="contain"
+          />
 
-          <div className="flex justify-center gap-1.5">
-            {photos.map((photo, idx) => (
-              <button
-                key={`${photo}-dot-${idx}`}
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onChangeIndex(idx);
-                }}
-                className={`h-1.5 rounded-full transition-all ${
-                  idx === activeIndex ? 'w-5 bg-white' : 'w-1.5 bg-white/40'
-                }`}
+          <Pressable
+            onPress={() => onChangeIndex(safeIndex - 1)}
+            style={[styles.navBtn, styles.prevBtn]}
+          >
+            <ChevronLeft size={20} color="#FFFFFF" />
+          </Pressable>
+
+          <Pressable
+            onPress={() => onChangeIndex(safeIndex + 1)}
+            style={[styles.navBtn, styles.nextBtn]}
+          >
+            <ChevronRight size={20} color="#FFFFFF" />
+          </Pressable>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.thumbRow}
+          style={styles.thumbScroll}
+        >
+          {photos.map((photo, idx) => (
+            <Pressable
+              key={`${photo}-${idx}`}
+              onPress={() => onChangeIndex(idx)}
+              style={[
+                styles.thumbBtn,
+                idx === safeIndex ? styles.thumbActive : styles.thumbInactive,
+              ]}
+            >
+              <Image
+                source={resolveImageAsset(photo)}
+                style={styles.thumbImg}
+                resizeMode="cover"
               />
-            ))}
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+            </Pressable>
+          ))}
+        </ScrollView>
+      </View>
+    </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.92)',
+    paddingTop: 48,
+    paddingBottom: 28,
+    justifyContent: 'space-between',
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+  },
+  counter: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: 'rgba(255,255,255,0.85)',
+  },
+  closeBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stage: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    position: 'relative',
+  },
+  mainImg: {
+    width: '100%',
+    height: '80%',
+    borderRadius: 18,
+  },
+  navBtn: {
+    position: 'absolute',
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  prevBtn: { left: 16 },
+  nextBtn: { right: 16 },
+  thumbScroll: {
+    maxHeight: 62,
+  },
+  thumbRow: {
+    paddingHorizontal: 20,
+    gap: 10,
+    alignItems: 'center',
+  },
+  thumbBtn: {
+    width: 50,
+    height: 50,
+    borderRadius: 12,
+    overflow: 'hidden',
+    borderWidth: 2,
+  },
+  thumbActive: {
+    borderColor: '#FFFFFF',
+    opacity: 1,
+  },
+  thumbInactive: {
+    borderColor: 'transparent',
+    opacity: 0.55,
+  },
+  thumbImg: {
+    width: '100%',
+    height: '100%',
+  },
+});

@@ -1,7 +1,16 @@
-import type { ReactNode } from 'react';
-import { X } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { bottomSheet, sheetBackdrop } from '../animations/motionPresets';
+import { useEffect, useRef, type ReactNode } from 'react';
+import {
+  Animated,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { X } from 'lucide-react-native';
 
 interface BottomSheetProps {
   isOpen: boolean;
@@ -9,7 +18,6 @@ interface BottomSheetProps {
   title?: string;
   subtitle?: string;
   headerAction?: ReactNode;
-  maxHeightClass?: string;
   children: ReactNode;
 }
 
@@ -19,63 +27,148 @@ export function BottomSheet({
   title,
   subtitle,
   headerAction,
-  maxHeightClass = 'max-h-[85%]',
   children,
 }: BottomSheetProps) {
+  const translateY = useRef(new Animated.Value(360)).current;
+
+  useEffect(() => {
+    if (isOpen) {
+      translateY.setValue(240);
+      Animated.spring(translateY, {
+        toValue: 0,
+        useNativeDriver: true,
+        damping: 24,
+        stiffness: 260,
+      }).start();
+    }
+  }, [isOpen, translateY]);
+
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          variants={sheetBackdrop}
-          initial="hidden"
-          animate="visible"
-          exit="exit"
-          onClick={onClose}
-          className="absolute inset-0 z-40 bg-black/40 backdrop-blur-[2px] flex items-end"
+    <Modal
+      visible={isOpen}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+      statusBarTranslucent
+    >
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.root}
+      >
+        <Pressable style={styles.backdrop} onPress={onClose} />
+        <Animated.View
+          style={[styles.sheet, { transform: [{ translateY }] }]}
         >
-          <motion.div
-            variants={bottomSheet}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            onClick={(e) => e.stopPropagation()}
-            className={`w-full ${maxHeightClass} rounded-t-[26px] bg-white px-5 pt-3.5 pb-6 shadow-2xl flex flex-col`}
+          <View style={styles.handleWrap}>
+            <View style={styles.handle} />
+          </View>
+
+          {title || headerAction ? (
+            <View style={styles.header}>
+              <View style={styles.headerTextWrap}>
+                {title ? <Text style={styles.title}>{title}</Text> : null}
+                {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+              </View>
+              <View style={styles.headerRight}>
+                {headerAction}
+                <Pressable
+                  onPress={onClose}
+                  accessibilityLabel="Close sheet"
+                  style={styles.closeBtn}
+                >
+                  <X size={16} color="#111827" />
+                </Pressable>
+              </View>
+            </View>
+          ) : null}
+
+          <ScrollView
+            bounces={false}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.body}
           >
-            <div className="w-9 h-1 rounded-full bg-gray-200 mx-auto mb-3.5 shrink-0" />
-
-            {(title || headerAction) && (
-              <div className="flex items-start justify-between gap-3 mb-4 shrink-0">
-                <div className="min-w-0">
-                  {title ? (
-                    <h3 className="text-[16px] font-bold text-[#111827] leading-tight">
-                      {title}
-                    </h3>
-                  ) : null}
-                  {subtitle ? (
-                    <p className="text-[11.5px] font-medium text-[#6B7280] mt-0.5 truncate">
-                      {subtitle}
-                    </p>
-                  ) : null}
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  {headerAction}
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    aria-label="Close sheet"
-                    className="w-8 h-8 rounded-full bg-[#F4F6F5] flex items-center justify-center text-[#111827] hover:bg-[#EAEFED] transition-colors"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar">{children}</div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+            {children}
+          </ScrollView>
+        </Animated.View>
+      </KeyboardAvoidingView>
+    </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
+  backdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.42)',
+  },
+  sheet: {
+    width: '100%',
+    maxWidth: 440,
+    maxHeight: '82%',
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    paddingHorizontal: 20,
+    paddingBottom: 24,
+    paddingTop: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -8 },
+    shadowOpacity: 0.16,
+    shadowRadius: 24,
+    elevation: 20,
+  },
+  handleWrap: {
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  handle: {
+    width: 40,
+    height: 4,
+    borderRadius: 99,
+    backgroundColor: '#E5E7EB',
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginBottom: 16,
+  },
+  headerTextWrap: {
+    flex: 1,
+  },
+  title: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  subtitle: {
+    fontSize: 11.5,
+    color: '#6B7280',
+    marginTop: 2,
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  closeBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#F3F4F6',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  body: {
+    paddingBottom: 8,
+  },
+});

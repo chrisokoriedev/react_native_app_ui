@@ -1,4 +1,5 @@
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BottomSheet, Button } from '@core/presentation/ui-kit';
 import {
   LISTING_CONCEPTS,
@@ -52,109 +53,182 @@ export function FilterModal({
       onClose={onClose}
       title="Filter Properties"
       headerAction={
-        <button
-          type="button"
-          onClick={onReset}
-          className="flex items-center gap-1 text-[11.5px] font-semibold text-[#0D4A3E]"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          Reset
-        </button>
+        <Pressable onPress={onReset} style={styles.resetBtn}>
+          <RotateCcw size={13} color="#0D4A3E" />
+          <Text style={styles.resetText}>Reset</Text>
+        </Pressable>
       }
     >
-      <div className="space-y-4">
-        <div>
-          <p className="text-[12px] font-bold text-[#111827] mb-2">Listing Type</p>
-          <div className="grid grid-cols-4 gap-2">
+      <View style={styles.body}>
+        <View>
+          <Text style={styles.sectionLabel}>Listing Type</Text>
+          <View style={styles.grid4}>
             {LISTING_CONCEPTS.map((mode) => {
               const active = listingType === mode;
               return (
-                <button
+                <Pressable
                   key={mode}
-                  type="button"
-                  onClick={() => onChangeListingType(mode)}
-                  className={`h-9 rounded-xl text-[11px] font-semibold transition-colors ${
-                    active
-                      ? 'bg-[#0D4A3E] text-white'
-                      : 'bg-[#F4F6F5] text-[#374151] hover:bg-[#EAEFED]'
-                  }`}
+                  onPress={() => onChangeListingType(mode)}
+                  style={[styles.optionBtn, active && styles.optionBtnActive]}
                 >
-                  {mode === 'Sale' ? 'Buy' : mode}
-                </button>
+                  <Text
+                    style={[styles.optionText, active && styles.optionTextActive]}
+                  >
+                    {mode === 'Sale' ? 'Buy' : mode}
+                  </Text>
+                </Pressable>
               );
             })}
-          </div>
-        </div>
+          </View>
+        </View>
 
-        <div>
-          <p className="text-[12px] font-bold text-[#111827] mb-2">
-            Monthly Rent Budget (₦)
-          </p>
-          <div className="grid grid-cols-4 gap-2">
+        <View>
+          <Text style={styles.sectionLabel}>Monthly Rent Budget (₦)</Text>
+          <View style={styles.grid4}>
             {RENT_LIMITS.map((option) => {
               const active = maxMonthlyRent === option.value;
               return (
-                <button
+                <Pressable
                   key={option.label}
-                  type="button"
-                  onClick={() => onChangeMaxRent(option.value)}
-                  className={`h-9 rounded-xl text-[11px] font-semibold transition-colors ${
-                    active
-                      ? 'bg-[#0D4A3E] text-white'
-                      : 'bg-[#F4F6F5] text-[#374151] hover:bg-[#EAEFED]'
-                  }`}
+                  onPress={() => onChangeMaxRent(option.value)}
+                  style={[styles.optionBtn, active && styles.optionBtnActive]}
                 >
-                  {option.label}
-                </button>
+                  <Text
+                    style={[styles.optionText, active && styles.optionTextActive]}
+                  >
+                    {option.label}
+                  </Text>
+                </Pressable>
               );
             })}
-          </div>
-        </div>
+          </View>
+        </View>
 
-        <div>
-          <p className="text-[12px] font-bold text-[#111827] mb-2">Bedrooms</p>
-          <div className="grid grid-cols-4 gap-2">
+        <View>
+          <Text style={styles.sectionLabel}>Bedrooms</Text>
+          <View style={styles.grid4}>
             {BEDROOM_OPTIONS.map((option) => {
               const active = minBedrooms === option.value;
               return (
-                <button
+                <Pressable
                   key={option.label}
-                  type="button"
-                  onClick={() => onChangeMinBedrooms(option.value)}
-                  className={`h-9 rounded-xl text-[11px] font-semibold transition-colors ${
-                    active
-                      ? 'bg-[#0D4A3E] text-white'
-                      : 'bg-[#F4F6F5] text-[#374151] hover:bg-[#EAEFED]'
-                  }`}
+                  onPress={() => onChangeMinBedrooms(option.value)}
+                  style={[styles.optionBtn, active && styles.optionBtnActive]}
                 >
-                  {option.label}
-                </button>
+                  <Text
+                    style={[styles.optionText, active && styles.optionTextActive]}
+                  >
+                    {option.label}
+                  </Text>
+                </Pressable>
               );
             })}
-          </div>
-        </div>
+          </View>
+        </View>
 
-        <button
-          type="button"
-          onClick={() => onChangeVerifiedOnly(!verifiedOnly)}
-          className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-[#E2E8E5] bg-[#F9FAFB]"
+        <Pressable
+          onPress={() => onChangeVerifiedOnly(!verifiedOnly)}
+          style={styles.toggleRow}
         >
-          <span className="text-[12px] font-semibold text-[#111827]">
-            Verified listings only
-          </span>
-          <span
-            className={`w-9 h-5 rounded-full p-0.5 transition-colors flex items-center ${
-              verifiedOnly ? 'bg-[#0D4A3E] justify-end' : 'bg-[#CBD5E1] justify-start'
-            }`}
+          <Text style={styles.toggleLabel}>Verified listings only</Text>
+          <View
+            style={[
+              styles.switchTrack,
+              verifiedOnly ? styles.switchOn : styles.switchOff,
+            ]}
           >
-            <span className="w-4 h-4 rounded-full bg-white shadow" />
-          </span>
-        </button>
+            <View style={styles.switchThumb} />
+          </View>
+        </Pressable>
 
-        <Button fullWidth size="md" onClick={onClose}>
+        <Button fullWidth size="md" onPress={onClose}>
           Apply Filters
         </Button>
-      </div>
+      </View>
     </BottomSheet>
   );
 }
+
+const styles = StyleSheet.create({
+  resetBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 6,
+  },
+  resetText: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: '#0D4A3E',
+  },
+  body: {
+    gap: 16,
+  },
+  sectionLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#111827',
+    marginBottom: 8,
+  },
+  grid4: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  optionBtn: {
+    flex: 1,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: '#F4F6F5',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  optionBtnActive: {
+    backgroundColor: '#0D4A3E',
+  },
+  optionText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#374151',
+  },
+  optionTextActive: {
+    color: '#FFFFFF',
+  },
+  toggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: '#E2E8E5',
+    backgroundColor: '#F9FAFB',
+  },
+  toggleLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  switchTrack: {
+    width: 36,
+    height: 20,
+    borderRadius: 10,
+    padding: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  switchOn: {
+    backgroundColor: '#0D4A3E',
+    justifyContent: 'flex-end',
+  },
+  switchOff: {
+    backgroundColor: '#CBD5E1',
+    justifyContent: 'flex-start',
+  },
+  switchThumb: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: '#FFFFFF',
+  },
+});

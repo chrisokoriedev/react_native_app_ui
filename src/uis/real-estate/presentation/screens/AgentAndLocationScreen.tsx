@@ -1,14 +1,15 @@
-import { motion } from 'framer-motion';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Button } from '@core/presentation/ui-kit';
 import type { Property } from '../../domain/entities/Property';
 import { AgentHeader } from '../components/AgentHeader';
-import { PublicFacilitiesGrid } from '../components/PublicFacilitiesGrid';
 import { InteractiveLocationMap } from '../components/InteractiveLocationMap';
+import { PublicFacilitiesGrid } from '../components/PublicFacilitiesGrid';
 import { ReviewsCarousel } from '../components/ReviewsCarousel';
 
 interface AgentAndLocationScreenProps {
   property: Property;
-  onSeeAllReviews?: () => void;
-  onMessageAgent?: () => void;
+  onSeeAllReviews: () => void;
+  onMessageAgent: () => void;
   onBookNow: () => void;
 }
 
@@ -19,8 +20,12 @@ export function AgentAndLocationScreen({
   onBookNow,
 }: AgentAndLocationScreenProps) {
   return (
-    <div className="flex flex-col h-full bg-white">
-      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-2">
+    <View style={styles.container}>
+      <ScrollView
+        style={styles.flexOne}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
         <AgentHeader agent={property.agent} onMessageAgent={onMessageAgent} />
         <PublicFacilitiesGrid facilities={property.facilities} />
         <InteractiveLocationMap
@@ -32,19 +37,34 @@ export function AgentAndLocationScreen({
           totalCount={property.totalReviewsCount}
           onSeeAll={onSeeAllReviews}
         />
-      </div>
+      </ScrollView>
 
-      <div className="px-4 pt-2 pb-2">
-        <motion.button
-          type="button"
-          whileHover={{ scale: 1.01 }}
-          whileTap={{ scale: 0.97 }}
-          onClick={onBookNow}
-          className="w-full h-[50px] rounded-[16px] bg-[#0D4A3E] hover:bg-[#0A3B31] text-white text-[14px] font-semibold transition-colors"
-        >
+      <View style={styles.footer}>
+        <Button fullWidth onPress={onBookNow}>
           Book now
-        </motion.button>
-      </div>
-    </div>
+        </Button>
+      </View>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  flexOne: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingBottom: 12,
+  },
+  footer: {
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 10,
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1,
+    borderTopColor: '#F3F4F6',
+  },
+});

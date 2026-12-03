@@ -1,44 +1,88 @@
-import type { InputHTMLAttributes, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type TextInputProps,
+} from 'react-native';
 
-interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+interface InputProps extends TextInputProps {
   label?: string;
-  leftIcon?: ReactNode;
-  rightSlot?: ReactNode;
   error?: string | null;
+  leftIcon?: ReactNode;
+  rightElement?: ReactNode;
 }
 
 export function Input({
   label,
-  leftIcon,
-  rightSlot,
   error,
-  className = '',
+  leftIcon,
+  rightElement,
+  style,
   ...props
 }: InputProps) {
   return (
-    <div className="w-full">
-      {label ? (
-        <label className="block text-[11.5px] font-semibold text-[#374151] mb-1.5">
-          {label}
-        </label>
-      ) : null}
-      <div
-        className={`flex items-center gap-2.5 h-11 px-3.5 rounded-[13px] bg-white border transition-colors ${
-          error
-            ? 'border-[#DC2626]'
-            : 'border-[#E2E8E5] focus-within:border-[#0D4A3E]'
-        } ${className}`}
+    <View style={styles.wrapper}>
+      {label ? <Text style={styles.label}>{label}</Text> : null}
+      <View
+        style={[
+          styles.fieldContainer,
+          error ? styles.fieldError : styles.fieldNormal,
+        ]}
       >
-        {leftIcon ? <span className="text-[#9CA3AF] shrink-0">{leftIcon}</span> : null}
-        <input
-          className="w-full bg-transparent text-[13px] font-medium text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none"
+        {leftIcon ? <View style={styles.leftIcon}>{leftIcon}</View> : null}
+        <TextInput
+          placeholderTextColor="#9CA3AF"
+          style={[styles.input, style]}
           {...props}
         />
-        {rightSlot ? <span className="shrink-0">{rightSlot}</span> : null}
-      </div>
-      {error ? (
-        <p className="mt-1 text-[11px] font-medium text-[#DC2626]">{error}</p>
-      ) : null}
-    </div>
+        {rightElement ? <View style={styles.rightElement}>{rightElement}</View> : null}
+      </View>
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  wrapper: {
+    gap: 6,
+  },
+  label: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#374151',
+  },
+  fieldContainer: {
+    height: 46,
+    borderRadius: 13,
+    borderWidth: 1,
+    backgroundColor: '#FFFFFF',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+  },
+  fieldNormal: {
+    borderColor: '#D8E0DD',
+  },
+  fieldError: {
+    borderColor: '#EF4444',
+  },
+  leftIcon: {
+    marginRight: 8,
+  },
+  input: {
+    flex: 1,
+    fontSize: 13,
+    color: '#111827',
+    height: '100%',
+  },
+  rightElement: {
+    marginLeft: 8,
+  },
+  errorText: {
+    fontSize: 11.5,
+    fontWeight: '500',
+    color: '#DC2626',
+  },
+});

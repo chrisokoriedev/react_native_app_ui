@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "HavenNG Real Estate",
+    "slug": "havenng-real-estate",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.havenng.app"
+    },
+    "android": {
+      "package": "com.havenng.app",
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "experiments": {
+      "tsconfigPaths": true
+    }
+  }
+}

@@ -1,7 +1,12 @@
-import { ShowcaseShell } from '@app/ShowcaseShell';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ShowcaseShell } from './app/ShowcaseShell';
 
-export function App() {
-  return <ShowcaseShell />;
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <StatusBar style="dark" />
+      <ShowcaseShell />
+    </SafeAreaProvider>
+  );
 }
-
-export default App;

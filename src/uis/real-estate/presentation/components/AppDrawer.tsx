@@ -1,18 +1,17 @@
 import {
-  CalendarCheck2,
   Compass,
   Heart,
   Home,
   LogOut,
-  Mail,
-  PlayCircle,
+  MessageCircle,
+  Sparkles,
   X,
-} from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
+} from 'lucide-react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Avatar } from '@core/presentation/ui-kit';
+import type { NavTab } from '../../application/hooks/useRealEstateApp';
 import type { BookingConfirmation } from '../../domain/entities/BookingRequest';
 import type { UserProfile } from '../../domain/entities/UserSession';
-import type { NavTab } from '../../application/hooks/useRealEstateApp';
-import { sheetBackdrop } from '@core/presentation/animations/motionPresets';
 
 interface AppDrawerProps {
   isOpen: boolean;
@@ -38,151 +37,315 @@ export function AppDrawer({
   onClose,
 }: AppDrawerProps) {
   const navItems: { id: NavTab; label: string; icon: typeof Home; badge?: number }[] = [
-    { id: 'home', label: 'Discover', icon: Home },
-    { id: 'explore', label: 'Explore', icon: Compass },
+    { id: 'home', label: 'Discover Homes', icon: Home },
+    { id: 'explore', label: 'Explore Nigeria', icon: Compass },
     { id: 'favorite', label: 'Saved Homes', icon: Heart, badge: favoritesCount },
-    { id: 'messages', label: 'Messages', icon: Mail },
+    { id: 'messages', label: 'Agent Messages', icon: MessageCircle },
   ];
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          variants={sheetBackdrop}
-          initial="hidden"
-          animate="visible"
-          exit="exit"
-          onClick={onClose}
-          className="absolute inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex"
-        >
-          <motion.aside
-            initial={{ x: '-100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '-100%' }}
-            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-            onClick={(e) => e.stopPropagation()}
-            className="w-[270px] h-full bg-white p-5 flex flex-col justify-between shadow-2xl overflow-y-auto no-scrollbar"
-          >
-            <div>
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <img
-                    src={userSession?.avatarUrl ?? '/images/avatar-user.jpg'}
-                    alt={userSession?.fullName ?? 'Guest'}
-                    className="w-10 h-10 rounded-full object-cover ring-1 ring-black/10 shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <h3 className="text-[13.5px] font-bold text-[#111827] truncate">
-                      {userSession?.fullName ?? 'Guest'}
-                    </h3>
-                    <p className="text-[10.5px] text-[#6B7280] truncate">
-                      {userSession?.email ?? 'guest@haven.ng'}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label="Close drawer"
-                  className="w-8 h-8 rounded-full bg-[#F4F6F5] flex items-center justify-center text-[#111827] shrink-0"
+    <Modal
+      visible={isOpen}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+      statusBarTranslucent
+    >
+      <View style={styles.root}>
+        <Pressable style={styles.backdrop} onPress={onClose} />
+
+        <View style={styles.drawer}>
+          <View style={styles.topRow}>
+            <View style={styles.brandRow}>
+              <View style={styles.brandBadge}>
+                <Text style={styles.brandBadgeText}>₦</Text>
+              </View>
+              <Text style={styles.brandTitle}>HavenNG</Text>
+            </View>
+            <Pressable onPress={onClose} style={styles.closeBtn}>
+              <X size={16} color="#111827" />
+            </Pressable>
+          </View>
+
+          <View style={styles.profileCard}>
+            <Avatar
+              src={userSession?.avatarUrl ?? '/images/avatar-user.jpg'}
+              alt={userSession?.fullName ?? 'Guest'}
+              size="md"
+            />
+            <View style={styles.profileText}>
+              <Text style={styles.profileName} numberOfLines={1}>
+                {userSession?.fullName ?? 'Guest'}
+              </Text>
+              <Text style={styles.profileEmail} numberOfLines={1}>
+                {userSession?.isGuest ? 'Browsing as guest' : userSession?.email}
+              </Text>
+            </View>
+          </View>
+
+          <ScrollView style={styles.navList} showsVerticalScrollIndicator={false}>
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <Pressable
+                  key={item.id}
+                  onPress={() => {
+                    onSelectTab(item.id);
+                    onClose();
+                  }}
+                  style={[styles.navItem, active && styles.navItemActive]}
                 >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="space-y-1">
-                {navItems.map(({ id, label, icon: Icon, badge }) => {
-                  const active = activeTab === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => {
-                        onSelectTab(id);
-                        onClose();
-                      }}
-                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[12.5px] font-semibold transition-colors ${
-                        active
-                          ? 'bg-[#0D4A3E] text-white'
-                          : 'text-[#374151] hover:bg-[#F4F6F5]'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <Icon className="w-4 h-4" />
-                        {label}
-                      </span>
-                      {badge !== undefined && badge > 0 && (
-                        <span
-                          className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                            active ? 'bg-white text-[#0D4A3E]' : 'bg-[#E09F3E] text-white'
-                          }`}
-                        >
-                          {badge}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Scheduled Tours */}
-              <div className="mt-5 pt-4 border-t border-gray-100">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#111827] mb-2">
-                  <CalendarCheck2 className="w-3.5 h-3.5 text-[#0D4A3E]" />
-                  <span>Scheduled Viewings ({bookings.length})</span>
-                </div>
-                {bookings.length === 0 ? (
-                  <p className="text-[11px] text-[#6B7280]">
-                    No viewings booked yet.
-                  </p>
-                ) : (
-                  <div className="space-y-1.5">
-                    {bookings.slice(0, 3).map((b) => (
-                      <div
-                        key={b.confirmationId}
-                        className="p-2 rounded-xl bg-[#F9FAFB] border border-gray-100"
+                  <Icon
+                    size={16}
+                    color={active ? '#FFFFFF' : '#4B5563'}
+                    strokeWidth={2}
+                  />
+                  <Text style={[styles.navLabel, active && styles.navLabelActive]}>
+                    {item.label}
+                  </Text>
+                  {item.badge && item.badge > 0 ? (
+                    <View style={[styles.badge, active && styles.badgeActive]}>
+                      <Text
+                        style={[styles.badgeText, active && styles.badgeTextActive]}
                       >
-                        <div className="text-[11px] font-bold text-[#111827] truncate">
-                          {b.propertyTitle}
-                        </div>
-                        <div className="text-[10px] text-[#6B7280]">
-                          {b.moveInDate} · {b.timeSlot}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
+                        {item.badge}
+                      </Text>
+                    </View>
+                  ) : null}
+                </Pressable>
+              );
+            })}
 
-            <div className="pt-4 mt-4 border-t border-gray-100 space-y-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onReplayIntro();
-                }}
-                className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-[12px] font-semibold text-[#0D4A3E] hover:bg-[#EFF5F3] transition-colors"
-              >
-                <PlayCircle className="w-4 h-4" />
-                Replay Intro
-              </button>
+            {bookings.length > 0 ? (
+              <View style={styles.bookingsBox}>
+                <Text style={styles.bookingsHeading}>Scheduled Viewings</Text>
+                {bookings.slice(0, 2).map((b) => (
+                  <View key={b.confirmationId} style={styles.bookingCard}>
+                    <Text style={styles.bookingTitle} numberOfLines={1}>
+                      {b.propertyTitle}
+                    </Text>
+                    <Text style={styles.bookingMeta}>
+                      {b.moveInDate} · {b.timeSlot}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+          </ScrollView>
 
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onLogout();
-                }}
-                className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-[12px] font-semibold text-[#6B7280] hover:bg-gray-100 transition-colors"
-              >
-                <LogOut className="w-4 h-4" />
+          <View style={styles.footer}>
+            <Pressable
+              onPress={() => {
+                onClose();
+                onReplayIntro();
+              }}
+              style={styles.footerBtn}
+            >
+              <Sparkles size={15} color="#0D4A3E" />
+              <Text style={styles.footerText}>Replay Welcome</Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => {
+                onClose();
+                onLogout();
+              }}
+              style={styles.footerBtn}
+            >
+              <LogOut size={15} color="#DC2626" />
+              <Text style={[styles.footerText, styles.logoutText]}>
                 {userSession?.isGuest ? 'Sign in' : 'Sign out'}
-              </button>
-            </div>
-          </motion.aside>
-        </motion.div>
-      )}
-    </AnimatePresence>
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    flexDirection: 'row',
+  },
+  backdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+  },
+  drawer: {
+    width: '78%',
+    maxWidth: 300,
+    height: '100%',
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 18,
+    paddingTop: 48,
+    paddingBottom: 24,
+    justifyContent: 'space-between',
+    shadowColor: '#000',
+    shadowOffset: { width: 8, height: 0 },
+    shadowOpacity: 0.16,
+    shadowRadius: 24,
+    elevation: 16,
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 18,
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  brandBadge: {
+    width: 30,
+    height: 30,
+    borderRadius: 10,
+    backgroundColor: '#0D4A3E',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  brandBadgeText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  brandTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  closeBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#F3F4F6',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  profileCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 12,
+    borderRadius: 16,
+    backgroundColor: '#F6F9F8',
+    borderWidth: 1,
+    borderColor: '#E6EEEC',
+    marginBottom: 16,
+  },
+  profileText: {
+    flex: 1,
+    minWidth: 0,
+  },
+  profileName: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  profileEmail: {
+    fontSize: 11,
+    color: '#6B7280',
+    marginTop: 1,
+  },
+  navList: {
+    flex: 1,
+  },
+  navItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    borderRadius: 13,
+    marginBottom: 4,
+  },
+  navItemActive: {
+    backgroundColor: '#0D4A3E',
+  },
+  navLabel: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#374151',
+  },
+  navLabelActive: {
+    color: '#FFFFFF',
+  },
+  badge: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 99,
+    backgroundColor: '#EFF5F3',
+  },
+  badgeActive: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+  },
+  badgeText: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: '#0D4A3E',
+  },
+  badgeTextActive: {
+    color: '#FFFFFF',
+  },
+  bookingsBox: {
+    marginTop: 16,
+    paddingTop: 14,
+    borderTopWidth: 1,
+    borderTopColor: '#F3F4F6',
+    gap: 8,
+  },
+  bookingsHeading: {
+    fontSize: 11,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    color: '#6B7280',
+  },
+  bookingCard: {
+    padding: 10,
+    borderRadius: 12,
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1,
+    borderColor: '#EEF1F0',
+  },
+  bookingTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  bookingMeta: {
+    fontSize: 10.5,
+    color: '#6B7280',
+    marginTop: 2,
+  },
+  footer: {
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#F3F4F6',
+    gap: 4,
+  },
+  footerBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    borderRadius: 12,
+  },
+  footerText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#0D4A3E',
+  },
+  logoutText: {
+    color: '#DC2626',
+  },
+});

@@ -1,5 +1,5 @@
-import { Search, SlidersHorizontal, X } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Search, SlidersHorizontal } from 'lucide-react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 interface SearchBarProps {
   value: string;
@@ -15,42 +15,72 @@ export function SearchBar({
   hasActiveFilters = false,
 }: SearchBarProps) {
   return (
-    <div className="flex items-center gap-2.5 px-5">
-      <div className="flex-1 flex items-center gap-2.5 h-11 px-3.5 rounded-[15px] bg-white shadow-[0_3px_14px_rgba(17,24,39,0.05)] border border-[#EAEFED] focus-within:border-[#0D4A3E]/40 transition-colors">
-        <Search className="w-4 h-4 text-[#9CA3AF] shrink-0" />
-        <input
-          type="text"
+    <View style={styles.row}>
+      <View style={styles.inputBox}>
+        <Search size={16} color="#9CA3AF" strokeWidth={2} />
+        <TextInput
           value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder="Search Places"
-          aria-label="Search Places"
-          className="w-full bg-transparent text-[13px] font-medium text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none"
+          onChangeText={onChange}
+          placeholder="Search Ikoyi, Lekki, Maitama..."
+          placeholderTextColor="#9CA3AF"
+          style={styles.input}
+          returnKeyType="search"
         />
-        {value && (
-          <button
-            type="button"
-            onClick={() => onChange('')}
-            aria-label="Clear search"
-            className="text-[#9CA3AF] hover:text-[#111827] transition-colors"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        )}
-      </div>
+      </View>
 
-      <motion.button
-        type="button"
-        whileHover={{ scale: 1.03 }}
-        whileTap={{ scale: 0.92 }}
-        onClick={onOpenFilter}
-        aria-label="Open property filters"
-        className="relative w-11 h-11 rounded-[15px] bg-[#0D4A3E] text-white flex items-center justify-center shadow-[0_6px_16px_rgba(13,74,62,0.22)] shrink-0"
+      <Pressable
+        onPress={onOpenFilter}
+        accessibilityLabel="Filter properties"
+        style={styles.filterBtn}
       >
-        <SlidersHorizontal className="w-[17px] h-[17px]" />
-        {hasActiveFilters && (
-          <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#E09F3E] ring-2 ring-white" />
-        )}
-      </motion.button>
-    </div>
+        <SlidersHorizontal size={17} color="#FFFFFF" strokeWidth={2} />
+        {hasActiveFilters ? <View style={styles.badge} /> : null}
+      </Pressable>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 20,
+  },
+  inputBox: {
+    flex: 1,
+    height: 44,
+    borderRadius: 15,
+    backgroundColor: '#F3F5F4',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    gap: 8,
+  },
+  input: {
+    flex: 1,
+    fontSize: 12.5,
+    color: '#111827',
+    height: '100%',
+  },
+  filterBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 15,
+    backgroundColor: '#0D4A3E',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  badge: {
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#E09F3E',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
+});

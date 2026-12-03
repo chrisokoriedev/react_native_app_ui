@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react';
-import { ArrowLeft, Mail } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useState } from 'react';
+import { ArrowLeft, Mail } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { Avatar, BottomSheet, Button, Input } from '@core/presentation/ui-kit';
 import type { EmailAuthInput } from '../../domain/entities/UserSession';
 
@@ -14,24 +15,24 @@ interface AuthScreenProps {
 
 function GoogleLogo() {
   return (
-    <svg viewBox="0 0 24 24" className="w-[18px] h-[18px] shrink-0" aria-hidden="true">
-      <path
+    <Svg viewBox="0 0 24 24" width={18} height={18}>
+      <Path
         fill="#4285F4"
         d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
       />
-      <path
+      <Path
         fill="#34A853"
         d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
       />
-      <path
+      <Path
         fill="#FBBC05"
         d="M5.27 14.29c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
       />
-      <path
+      <Path
         fill="#EA4335"
         d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
       />
-    </svg>
+    </Svg>
   );
 }
 
@@ -62,8 +63,7 @@ export function AuthScreen({
   const [loading, setLoading] = useState(false);
   const [googleSheetOpen, setGoogleSheetOpen] = useState(false);
 
-  const handleEmailContinue = (e: FormEvent) => {
-    e.preventDefault();
+  const handleEmailContinue = () => {
     setError(null);
     const check = onRequestEmailCode(email);
     if (!check.valid) {
@@ -73,8 +73,7 @@ export function AuthScreen({
     setStep('otp');
   };
 
-  const handleVerifyCode = async (e: FormEvent) => {
-    e.preventDefault();
+  const handleVerifyCode = async () => {
     setError(null);
     setLoading(true);
     try {
@@ -97,12 +96,10 @@ export function AuthScreen({
   };
 
   return (
-    <div className="relative flex flex-col h-full bg-white px-5 pt-4 pb-5">
-      {/* Top Bar */}
-      <div className="flex items-center justify-between mb-6">
-        <button
-          type="button"
-          onClick={() => {
+    <View style={styles.container}>
+      <View style={styles.topRow}>
+        <Pressable
+          onPress={() => {
             if (step === 'otp') {
               setStep('options');
               setError(null);
@@ -110,143 +107,108 @@ export function AuthScreen({
               onReplayIntro();
             }
           }}
-          aria-label="Go back"
-          className="w-9 h-9 rounded-full bg-[#F4F6F5] text-[#111827] flex items-center justify-center hover:bg-[#E8ECEA] transition-colors"
+          accessibilityLabel="Go back"
+          style={styles.backBtn}
         >
-          <ArrowLeft className="w-4 h-4" />
-        </button>
+          <ArrowLeft size={16} color="#111827" />
+        </Pressable>
 
-        <button
-          type="button"
-          onClick={() => onContinueAsGuest()}
-          className="text-[12.5px] font-semibold text-[#6B7280] hover:text-[#111827] transition-colors"
-        >
-          Skip
-        </button>
-      </div>
+        <Pressable onPress={() => onContinueAsGuest()}>
+          <Text style={styles.skip}>Skip</Text>
+        </Pressable>
+      </View>
 
-      <AnimatePresence mode="wait">
-        {step === 'options' ? (
-          <motion.div
-            key="auth-options"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, x: -16 }}
-            transition={{ duration: 0.22 }}
-            className="flex-1 flex flex-col"
+      {step === 'options' ? (
+        <View style={styles.body}>
+          <View style={styles.headingBox}>
+            <Text style={styles.title}>Sign in or create an account</Text>
+            <Text style={styles.subtitle}>
+              Save your favorite homes, message agents directly, and book viewings.
+            </Text>
+          </View>
+
+          <Button
+            variant="outline"
+            fullWidth
+            disabled={loading}
+            onPress={() => setGoogleSheetOpen(true)}
           >
-            <div className="mb-7">
-              <h1 className="text-[24px] font-bold text-[#111827] tracking-[-0.02em] leading-tight">
-                Sign in or create an account
-              </h1>
-              <p className="text-[13px] text-[#6B7280] mt-2 leading-relaxed">
-                Save your favorite homes, message agents directly, and book viewings.
-              </p>
-            </div>
+            <GoogleLogo />
+            <Text style={styles.googleText}>Continue with Google</Text>
+          </Button>
 
-            <Button
-              variant="outline"
-              fullWidth
-              disabled={loading}
-              onClick={() => setGoogleSheetOpen(true)}
-            >
-              <GoogleLogo />
-              <span>Continue with Google</span>
+          <View style={styles.dividerRow}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerLabel}>or</Text>
+            <View style={styles.dividerLine} />
+          </View>
+
+          <View style={styles.formGap}>
+            <Input
+              label="Email address"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              leftIcon={<Mail size={16} color="#9CA3AF" />}
+              value={email}
+              onChangeText={(text) => {
+                setEmail(text);
+                if (error) setError(null);
+              }}
+              placeholder="name@example.com"
+              error={error}
+            />
+
+            <Button fullWidth onPress={handleEmailContinue}>
+              Continue with Email
             </Button>
+          </View>
 
-            <div className="flex items-center gap-3 my-5">
-              <div className="flex-1 h-px bg-[#EAEEEC]" />
-              <span className="text-[11.5px] font-medium text-[#8C9692]">or</span>
-              <div className="flex-1 h-px bg-[#EAEEEC]" />
-            </div>
+          <View style={styles.termsWrap}>
+            <Text style={styles.termsText}>
+              By continuing, you agree to Haven&apos;s Terms of Service and Privacy Policy.
+            </Text>
+          </View>
+        </View>
+      ) : (
+        <View style={styles.body}>
+          <View style={styles.headingBox}>
+            <Text style={styles.title}>Enter verification code</Text>
+            <Text style={styles.subtitle}>
+              We sent a 4-digit sign-in code to{' '}
+              <Text style={styles.emailHighlight}>{email}</Text>
+            </Text>
+          </View>
 
-            <form onSubmit={handleEmailContinue} className="space-y-3.5">
-              <Input
-                label="Email address"
-                type="email"
-                leftIcon={<Mail className="w-4 h-4" />}
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (error) setError(null);
-                }}
-                placeholder="name@example.com"
-                error={error}
-                className="h-[50px] rounded-[14px]"
-              />
+          <View style={styles.formGap}>
+            <TextInput
+              keyboardType="number-pad"
+              maxLength={6}
+              value={code}
+              onChangeText={(text) => {
+                setCode(text.replace(/\D/g, ''));
+                if (error) setError(null);
+              }}
+              placeholder="4820"
+              placeholderTextColor="#D1D5DB"
+              style={styles.otpInput}
+            />
 
-              <Button type="submit" fullWidth>
-                Continue with Email
-              </Button>
-            </form>
+            <View style={styles.otpHintRow}>
+              <Text style={styles.otpHint}>Demo mode: enter any 4 digits</Text>
+              <Pressable onPress={() => setCode('4820')}>
+                <Text style={styles.fillCode}>Fill 4820</Text>
+              </Pressable>
+            </View>
 
-            <div className="mt-auto pt-6 text-center">
-              <p className="text-[11px] text-[#8C9692] leading-relaxed">
-                By continuing, you agree to Haven&apos;s Terms of Service and Privacy Policy.
-              </p>
-            </div>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="auth-otp"
-            initial={{ opacity: 0, x: 18 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 18 }}
-            transition={{ duration: 0.22 }}
-            className="flex-1 flex flex-col"
-          >
-            <div className="mb-6">
-              <h1 className="text-[23px] font-bold text-[#111827] tracking-[-0.02em]">
-                Enter verification code
-              </h1>
-              <p className="text-[13px] text-[#6B7280] mt-2 leading-relaxed">
-                We sent a 4-digit sign-in code to{' '}
-                <span className="font-semibold text-[#111827]">{email}</span>
-              </p>
-            </div>
+            {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-            <form onSubmit={handleVerifyCode} className="space-y-4">
-              <div>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  value={code}
-                  onChange={(e) => {
-                    setCode(e.target.value.replace(/\D/g, ''));
-                    if (error) setError(null);
-                  }}
-                  placeholder="4820"
-                  aria-label="Verification code"
-                  className="w-full h-14 px-4 rounded-[14px] border border-[#D8E0DD] focus:border-[#0D4A3E] text-center text-[22px] font-bold tracking-[0.4em] text-[#111827] placeholder:text-[#D1D5DB] focus:outline-none"
-                />
-                <div className="flex justify-between items-center mt-2">
-                  <span className="text-[11px] text-[#6B7280]">
-                    Demo mode: enter any 4 digits
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setCode('4820')}
-                    className="text-[11.5px] font-semibold text-[#0D4A3E] hover:underline"
-                  >
-                    Fill 4820
-                  </button>
-                </div>
-              </div>
+            <Button fullWidth disabled={loading} onPress={handleVerifyCode}>
+              {loading ? 'Signing in...' : 'Verify & Continue'}
+            </Button>
+          </View>
+        </View>
+      )}
 
-              {error && (
-                <p className="text-[11.5px] font-medium text-[#DC2626]">{error}</p>
-              )}
-
-              <Button type="submit" fullWidth disabled={loading}>
-                {loading ? 'Signing in...' : 'Verify & Continue'}
-              </Button>
-            </form>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Google Account Chooser using UI Kit BottomSheet */}
       <BottomSheet
         isOpen={googleSheetOpen}
         onClose={() => setGoogleSheetOpen(false)}
@@ -254,27 +216,170 @@ export function AuthScreen({
         subtitle="to continue to Haven"
         headerAction={<GoogleLogo />}
       >
-        <div className="divide-y divide-gray-100 border border-gray-100 rounded-2xl overflow-hidden">
-          {GOOGLE_ACCOUNTS.map((acc) => (
-            <button
+        <View style={styles.accList}>
+          {GOOGLE_ACCOUNTS.map((acc, index) => (
+            <Pressable
               key={acc.email}
-              type="button"
-              onClick={() => handleGoogleAccountSelect(acc)}
-              className="w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-[#F7FAF9] transition-colors"
+              onPress={() => handleGoogleAccountSelect(acc)}
+              style={[styles.accRow, index > 0 && styles.accBorder]}
             >
               <Avatar src={acc.avatar} alt={acc.name} size="md" />
-              <div className="min-w-0">
-                <div className="text-[13px] font-semibold text-[#111827] truncate">
-                  {acc.name}
-                </div>
-                <div className="text-[11px] text-[#6B7280] truncate">
-                  {acc.email}
-                </div>
-              </div>
-            </button>
+              <View style={styles.accText}>
+                <Text style={styles.accName}>{acc.name}</Text>
+                <Text style={styles.accEmail}>{acc.email}</Text>
+              </View>
+            </Pressable>
           ))}
-        </div>
+        </View>
       </BottomSheet>
-    </div>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 20,
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 24,
+  },
+  backBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F4F6F5',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  skip: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#6B7280',
+  },
+  body: {
+    flex: 1,
+  },
+  headingBox: {
+    marginBottom: 24,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#111827',
+    lineHeight: 30,
+    letterSpacing: -0.4,
+  },
+  subtitle: {
+    fontSize: 13,
+    color: '#6B7280',
+    marginTop: 8,
+    lineHeight: 19,
+  },
+  emailHighlight: {
+    fontWeight: '700',
+    color: '#111827',
+  },
+  googleText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginVertical: 20,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#EAEEEC',
+  },
+  dividerLabel: {
+    fontSize: 11.5,
+    fontWeight: '500',
+    color: '#8C9692',
+  },
+  formGap: {
+    gap: 14,
+  },
+  termsWrap: {
+    marginTop: 'auto',
+    paddingTop: 24,
+    alignItems: 'center',
+  },
+  termsText: {
+    fontSize: 11,
+    color: '#8C9692',
+    textAlign: 'center',
+    lineHeight: 16,
+  },
+  otpInput: {
+    height: 56,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#D8E0DD',
+    textAlign: 'center',
+    fontSize: 22,
+    fontWeight: '700',
+    letterSpacing: 10,
+    color: '#111827',
+  },
+  otpHintRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  otpHint: {
+    fontSize: 11,
+    color: '#6B7280',
+  },
+  fillCode: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: '#0D4A3E',
+  },
+  errorText: {
+    fontSize: 11.5,
+    fontWeight: '500',
+    color: '#DC2626',
+  },
+  accList: {
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#F3F4F6',
+    overflow: 'hidden',
+  },
+  accRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  accBorder: {
+    borderTopWidth: 1,
+    borderTopColor: '#F3F4F6',
+  },
+  accText: {
+    flex: 1,
+    minWidth: 0,
+  },
+  accName: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  accEmail: {
+    fontSize: 11,
+    color: '#6B7280',
+    marginTop: 1,
+  },
+});
